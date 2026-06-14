@@ -1,0 +1,15 @@
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+
+# Local dependencies/build output, falls spaeter Tools dazukommen
+node_modules/
+dist/
+build/
