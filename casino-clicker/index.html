@@ -15,12 +15,17 @@
       <section class="game-shell">
         <div id="canvas-holder" aria-label="Cookie Casino Clicker game"></div>
         <aside class="panel">
-          <h1>Cookie Casino</h1>
+          <h1>Blackjack</h1>
           <p id="stats">Coins: 0</p>
-          <button id="upgrade-click">Upgrade Klick</button>
-          <button id="upgrade-auto">Auto-Baecker</button>
-          <button id="casino-spin">Casino Spin</button>
-          <p id="message">Klick den Cookie und baue dein Casino-Imperium.</p>
+          <div class="bet-row">
+            <button id="bj-bet-down">- 10</button>
+            <span id="bj-bet">Einsatz: 10</span>
+            <button id="bj-bet-up">+ 10</button>
+          </div>
+          <button id="bj-deal">Deal</button>
+          <button id="bj-hit">Hit</button>
+          <button id="bj-stand">Stand</button>
+          <p id="message">Lege deinen Einsatz fest und druecke Deal.</p>
         </aside>
       </section>
     </main>
