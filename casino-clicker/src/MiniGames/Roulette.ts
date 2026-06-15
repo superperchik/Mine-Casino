@@ -22,6 +22,7 @@ export default class Roulette implements MiniGame {
   gameState: GameState;
   canvas: p5;
   message: string;
+  relatedView: HTMLElement;
 
   phase: Phase;
   bet: number;
@@ -36,9 +37,10 @@ export default class Roulette implements MiniGame {
 
   uiReady: boolean;
 
-  constructor(gameState: GameState, canvas: p5) {
+  constructor(gameState: GameState, canvas: p5, relatedView: HTMLElement) {
     this.gameState = gameState;
     this.canvas = canvas;
+    this.relatedView = relatedView;
 
     this.message = "Farbe waehlen, Einsatz festlegen und drehen.";
     this.phase = "betting";
@@ -84,7 +86,7 @@ export default class Roulette implements MiniGame {
 
     const next = this.bet + delta;
     if (next < 10) return;
-    if (next > this.gameState.coins) return;
+    if (next > this.gameState.chips) return;
     this.bet = next;
   };
 
@@ -95,7 +97,7 @@ export default class Roulette implements MiniGame {
 
   spin = (): void => {
     if (this.phase === "spinning") return;
-    if (this.gameState.coins < this.bet) {
+    if (this.gameState.chips < this.bet) {
       this.message = "Nicht genug Coins fuer diesen Einsatz.";
       return;
     }
@@ -125,8 +127,8 @@ export default class Roulette implements MiniGame {
   newRound = (): void => {
     if (this.phase !== "done") return;
     this.phase = "betting";
-    if (this.bet > this.gameState.coins) {
-      this.bet = Math.max(10, Math.floor(this.gameState.coins));
+    if (this.bet > this.gameState.chips) {
+      this.bet = Math.max(10, Math.floor(this.gameState.chips));
     }
     this.message = "Neue Runde: Farbe waehlen und drehen.";
   };
@@ -262,7 +264,7 @@ export default class Roulette implements MiniGame {
 
   updateUi = (): void => {
     document.getElementById("stats")!.textContent =
-      `Coins: ${Math.floor(this.gameState.coins)}`;
+      `Coins: ${Math.floor(this.gameState.chips)}`;
     document.getElementById("roul-bet")!.textContent = `Einsatz: ${this.bet}`;
     document.getElementById("message")!.textContent = this.message;
 

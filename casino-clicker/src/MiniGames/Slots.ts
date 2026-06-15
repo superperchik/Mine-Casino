@@ -7,6 +7,8 @@ type SlotSymbol = (typeof SLOT_SYMBOLS)[number];
 export default class Slots implements MiniGame {
   gameState: GameState;
   canvas: p5;
+  relatedView: HTMLElement;
+
   private slots: [SlotSymbol, SlotSymbol, SlotSymbol];
   private finalSlots: [SlotSymbol, SlotSymbol, SlotSymbol];
   private bet: number;
@@ -19,9 +21,11 @@ export default class Slots implements MiniGame {
   private readonly jackpotMultiplier = 10;
   private readonly pairMultiplier = 1.25;
 
-  constructor(gameState: GameState, canvas: p5) {
+  constructor(gameState: GameState, canvas: p5, relatedView: HTMLElement) {
     this.gameState = gameState;
     this.canvas = canvas;
+    this.relatedView = relatedView;
+
     this.slots = ["X", "Y", "Z"];
     this.finalSlots = ["X", "Y", "Z"];
     this.bet = 1;
@@ -134,13 +138,13 @@ export default class Slots implements MiniGame {
   private updateSidebar = (): void => {
     const stats = document.getElementById("stats");
     if (stats) {
-      stats.textContent = `Coins: ${Math.floor(this.gameState.coins)}`;
+      stats.textContent = `Coins: ${Math.floor(this.gameState.chips)}`;
     }
 
     const betInput = document.getElementById("slot-bet") as HTMLInputElement | null;
     if (betInput) {
       this.setBet(betInput.valueAsNumber);
-      betInput.max = String(Math.max(0, Math.floor(this.gameState.coins)));
+      betInput.max = String(Math.max(0, Math.floor(this.gameState.chips)));
       betInput.value = String(this.bet);
       betInput.disabled = this.spinning;
     }
@@ -152,12 +156,12 @@ export default class Slots implements MiniGame {
 
     const betUp = document.getElementById("slot-bet-up") as HTMLButtonElement | null;
     if (betUp) {
-      betUp.disabled = this.spinning || this.bet >= Math.floor(this.gameState.coins);
+      betUp.disabled = this.spinning || this.bet >= Math.floor(this.gameState.chips);
     }
 
     const spinButton = document.getElementById("slot-spin") as HTMLButtonElement | null;
     if (spinButton) {
-      spinButton.disabled = this.spinning || this.gameState.coins < 1 || this.bet < 1;
+      spinButton.disabled = this.spinning || this.gameState.chips < 1 || this.bet < 1;
     }
 
     const slotInfo = document.getElementById("slot-info");
@@ -202,7 +206,7 @@ export default class Slots implements MiniGame {
     }
 
     const safeValue = Number.isFinite(value) ? Math.floor(value) : 1;
-    const maxBet = Math.floor(this.gameState.coins);
+    const maxBet = Math.floor(this.gameState.chips);
 
     if (maxBet <= 0) {
       this.bet = 0;
@@ -225,13 +229,13 @@ export default class Slots implements MiniGame {
       return "Die Slots laufen schon.";
     }
 
-    if (this.gameState.coins < 1) {
+    if (this.gameState.chips < 1) {
       return "Du brauchst mindestens 1 Coin fuer Slots.";
     }
 
     this.setBet(this.bet);
 
-    if (this.bet > this.gameState.coins) {
+    if (this.bet > this.gameState.chips) {
       return "Der Einsatz darf nicht hoeher als deine Coins sein.";
     }
 

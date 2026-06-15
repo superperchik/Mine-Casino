@@ -17,6 +17,7 @@ type Phase = "betting" | "playing" | "done";
 export class Blackjack implements MiniGame {
   gameState: GameState;
   canvas: p5;
+  relatedView: HTMLElement;
 
   message: string;
   phase: Phase;
@@ -27,9 +28,10 @@ export class Blackjack implements MiniGame {
 
   uiReady: boolean; // verhindert, dass Listener jeden Frame neu angehaengt werden
 
-  constructor(gameState: GameState, canvas: p5) {
+  constructor(gameState: GameState, canvas: p5, relatedView: HTMLElement) {
     this.gameState = gameState;
     this.canvas = canvas;
+    this.relatedView = relatedView;
 
     this.message = "Lege deinen Einsatz fest und druecke Deal.";
     this.phase = "betting";
@@ -94,18 +96,18 @@ export class Blackjack implements MiniGame {
 
     const next = this.bet + delta;
     if (next < 10) return; // Mindesteinsatz
-    if (next > this.gameState.coins) return; // nicht mehr als man hat
+    if (next > this.gameState.chips) return; // nicht mehr als man hat
     this.bet = next;
   };
 
   deal = () => {
     if (this.phase !== "betting") return;
-    if (this.gameState.coins < this.bet) {
+    if (this.gameState.chips < this.bet) {
       this.message = "Nicht genug Coins fuer diesen Einsatz.";
       return;
     }
 
-    this.gameState.coins -= this.bet; // Einsatz wird gesetzt
+    this.gameState.chips -= this.bet; // Einsatz wird gesetzt
     this.playerCards = [this.drawCard(), this.drawCard()];
     this.dealerCards = [this.drawCard(), this.drawCard()];
     this.dealerHidden = true;
@@ -150,10 +152,10 @@ export class Blackjack implements MiniGame {
     const dealer = this.handValue(this.dealerCards);
 
     if (dealer > 21 || player > dealer) {
-      this.gameState.coins += this.bet * 2; // Einsatz zurueck + gleicher Gewinn
+      this.gameState.chips += this.bet * 2; // Einsatz zurueck + gleicher Gewinn
       this.message = `Gewonnen! +${this.bet} Coins (Du ${player} : Dealer ${dealer})`;
     } else if (player === dealer) {
-      this.gameState.coins += this.bet; // Push: Einsatz zurueck
+      this.gameState.chips += this.bet; // Push: Einsatz zurueck
       this.message = `Unentschieden. Einsatz zurueck (beide ${player}).`;
     } else {
       this.message = `Verloren. (Du ${player} : Dealer ${dealer})`;
@@ -167,8 +169,8 @@ export class Blackjack implements MiniGame {
     this.dealerCards = [];
     this.dealerHidden = true;
     // Einsatz an aktuelles Guthaben anpassen, falls man fast pleite ist.
-    if (this.bet > this.gameState.coins) {
-      this.bet = Math.max(10, this.gameState.coins);
+    if (this.bet > this.gameState.chips) {
+      this.bet = Math.max(10, this.gameState.chips);
     }
     this.message = "Neue Runde: Einsatz festlegen und Deal druecken.";
   };
@@ -264,7 +266,7 @@ export class Blackjack implements MiniGame {
 
   updateUi = () => {
     document.getElementById("stats")!.textContent =
-      `Coins: ${Math.floor(this.gameState.coins)}`;
+      `Coins: ${Math.floor(this.gameState.chips)}`;
     document.getElementById("bj-bet")!.textContent = `Einsatz: ${this.bet}`;
     document.getElementById("message")!.textContent = this.message;
 

@@ -18,7 +18,7 @@ type Pickaxe = {
 export class Miner implements MiniGame {
   gameState: GameState;
   canvas: p5;
-  name: string;
+  relatedView: HTMLElement
 
   message: string;
   autoUpgradeCost: number;
@@ -35,10 +35,10 @@ export class Miner implements MiniGame {
   nextPickaxe!: Pickaxe;
   pickaxesLoaded: boolean;
 
-  constructor(gameState: GameState, canvas: p5) {
+  constructor(gameState: GameState, canvas: p5, relatedView: HTMLElement) {
     this.gameState = gameState;
     this.canvas = canvas;
-    this.name = "Miner";
+    this.relatedView = relatedView;
 
     this.message = "Miner";
     this.autoUpgradeCost = 5;
@@ -144,7 +144,7 @@ export class Miner implements MiniGame {
   };
 
   buyNextPickaxe = () => {
-    if (this.gameState.coins >= this.nextPickaxe.cost) {
+    if (this.gameState.chips >= this.nextPickaxe.cost) {
       this.gameState.addCoins(-this.nextPickaxe.cost);
       this.currentPickaxe = this.nextPickaxe;
 
@@ -164,7 +164,7 @@ export class Miner implements MiniGame {
   };
 
   buyAutoMiner = () => {
-    if (this.gameState.coins < this.autoUpgradeCost) {
+    if (this.gameState.chips < this.autoUpgradeCost) {
       this.message = "Not enough chips for another auto-miner!";
       return;
     }
@@ -212,7 +212,7 @@ export class Miner implements MiniGame {
 
   updateUi = () => {
     document.getElementById("stats")!.textContent =
-      `Coins: ${Math.floor(this.gameState.coins)} | Click: ${this.currentOre.value * this.currentPickaxe.multiplier}`;
+      `Coins: ${Math.floor(this.gameState.chips)} | Click: ${this.currentOre.value * this.currentPickaxe.multiplier}`;
 
     document.getElementById("upgrade-click")!.textContent =
       `Upgrade Pickaxe to ${this.nextPickaxe.name} (${this.nextPickaxe.cost})`;

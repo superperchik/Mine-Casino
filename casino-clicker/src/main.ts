@@ -40,62 +40,85 @@ const drawCasinoBackground = () => {
 const gameState = new GameState();
 const canvas = new p5(runGame);
 
-const minerGame = new Miner(gameState, canvas);
-const slotGame = new Slots(gameState, canvas);
-const bjGame = new Blackjack(gameState, canvas);
-const rouletteGame = new Roulette(gameState, canvas);
+const minerGame = new Miner(
+  gameState,
+  canvas,
+  document.getElementById("clicker-view")!,
+);
+const slotGame = new Slots(
+  gameState,
+  canvas,
+  document.getElementById("slots-view")!,
+);
+const bjGame = new Blackjack(
+  gameState,
+  canvas,
+  document.getElementById("bj-view")!,
+);
+const rouletteGame = new Roulette(
+  gameState,
+  canvas,
+  document.getElementById("roulette-view")!,
+);
 
 gameState.currentGame = minerGame;
 gameState.currentGame.displaySidebar();
 
-const clickerButton = document.getElementById("tab-clicker");
-clickerButton!.addEventListener("click", () => {
-  slotsButton!.classList.remove("active");
-  bjButton!.classList.remove("active");
-  rouletteButton!.classList.remove("active");
-  clickerButton!.classList.add("active");
+document.getElementById("tab-clicker")?.addEventListener("click", () => {
+  gameState.currentGame!.relatedView.classList.remove("active");
   gameState.currentGame = minerGame;
-  document.getElementById("slots-view")!.classList.remove("active");
-  document.getElementById("bj-view")!.classList.remove("active");
-  document.getElementById("roulette-view")!.classList.remove("active");
-  document.getElementById("clicker-view")!.classList.add("active");
 });
 
-const slotsButton = document.getElementById("tab-slots");
-slotsButton!.addEventListener("click", () => {
-  clickerButton!.classList.remove("active");
-  bjButton!.classList.remove("active");
-  rouletteButton!.classList.remove("active");
-  slotsButton!.classList.add("active");
+document.getElementById("tab-slots")?.addEventListener("click", () => {
+  gameState.currentGame!.relatedView.classList.remove("active");
   gameState.currentGame = slotGame;
-  document.getElementById("clicker-view")!.classList.remove("active");
-  document.getElementById("bj-view")!.classList.remove("active");
-  document.getElementById("roulette-view")!.classList.remove("active");
-  document.getElementById("slots-view")!.classList.add("active");
 });
 
-const bjButton = document.getElementById("tab-bj");
-bjButton!.addEventListener("click", () => {
-  clickerButton!.classList.remove("active");
-  slotsButton!.classList.remove("active");
-  rouletteButton!.classList.remove("active");
-  bjButton!.classList.add("active");
+document.getElementById("tab-bj")?.addEventListener("click", () => {
+  gameState.currentGame!.relatedView.classList.remove("active");
   gameState.currentGame = bjGame;
-  document.getElementById("clicker-view")!.classList.remove("active");
-  document.getElementById("slots-view")!.classList.remove("active");
-  document.getElementById("roulette-view")!.classList.remove("active");
-  document.getElementById("bj-view")!.classList.add("active");
 });
 
-const rouletteButton = document.getElementById("tab-roulette");
-rouletteButton!.addEventListener("click", () => {
-  clickerButton!.classList.remove("active");
-  slotsButton!.classList.remove("active");
-  bjButton!.classList.remove("active");
-  rouletteButton!.classList.add("active");
+document.getElementById("tab-roulette")?.addEventListener("click", () => {
+  gameState.currentGame!.relatedView.classList.remove("active");
   gameState.currentGame = rouletteGame;
-  document.getElementById("clicker-view")!.classList.remove("active");
-  document.getElementById("slots-view")!.classList.remove("active");
-  document.getElementById("bj-view")!.classList.remove("active");
-  document.getElementById("roulette-view")!.classList.add("active");
 });
+
+// const slotsButton = document.getElementById("tab-slots");
+// slotsButton!.addEventListener("click", () => {
+//   clickerButton!.classList.remove("active");
+//   bjButton!.classList.remove("active");
+//   rouletteButton!.classList.remove("active");
+//   slotsButton!.classList.add("active");
+//   gameState.currentGame = slotGame;
+//   document.getElementById("clicker-view")!.classList.remove("active");
+//   document.getElementById("bj-view")!.classList.remove("active");
+//   document.getElementById("roulette-view")!.classList.remove("active");
+//   document.getElementById("slots-view")!.classList.add("active");
+// });
+
+// const bjButton = document.getElementById("tab-bj");
+// bjButton!.addEventListener("click", () => {
+//   clickerButton!.classList.remove("active");
+//   slotsButton!.classList.remove("active");
+//   rouletteButton!.classList.remove("active");
+//   bjButton!.classList.add("active");
+//   gameState.currentGame = bjGame;
+//   document.getElementById("clicker-view")!.classList.remove("active");
+//   document.getElementById("slots-view")!.classList.remove("active");
+//   document.getElementById("roulette-view")!.classList.remove("active");
+//   document.getElementById("bj-view")!.classList.add("active");
+// });
+
+// const rouletteButton = document.getElementById("tab-roulette");
+// rouletteButton!.addEventListener("click", () => {
+//   clickerButton!.classList.remove("active");
+//   slotsButton!.classList.remove("active");
+//   bjButton!.classList.remove("active");
+//   rouletteButton!.classList.add("active");
+//   gameState.currentGame = rouletteGame;
+//   document.getElementById("clicker-view")!.classList.remove("active");
+//   document.getElementById("slots-view")!.classList.remove("active");
+//   document.getElementById("bj-view")!.classList.remove("active");
+//   document.getElementById("roulette-view")!.classList.add("active");
+// });

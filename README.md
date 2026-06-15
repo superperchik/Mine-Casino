@@ -1,73 +1,82 @@
 # Bootcamp Team F - Cookie Casino Clicker
 
-Ein einfaches Browser-Game mit P5.js fuer das Bootcamp.
+A simple browser game using p5.js for the bootcamp.
 
-## Ziel
+## Goal
 
-Wir bauen einen Cookie-Clicker mit kleinen Casino-Elementen:
+We are building a cookie clicker with small casino elements:
 
-- Cookie anklicken und Coins sammeln
-- Upgrades kaufen, um mehr Coins pro Klick oder pro Sekunde zu bekommen
-- Casino-Minispiele mit Risiko und Gewinnchance
-- Laufbares Produkt und kurze Dokumentation
+- Click the cookie and collect coins
+- Buy upgrades to get more coins per click or per second
+- Casino minigames with risk and chance of winning
+- Runnable product and short documentation
 
-## Starten
+## Dependencies
 
-1. terminal in ./casion-clicker öffnen
-2. `npm install` -> Installiert P5.js
-3. `npm run dev` -> startet Vite WebServer
-4. URL besuchen und spielen!
+- Node.js
+- Vite
+- p5.js
 
-## Projektstruktur
+## Starting
 
-```text
-bootcampF/
-├── index.html
-├── README.md
-├── .gitignore
-├── assets/
-│   ├── audio/
-│   └── images/
-├── docs/
-│   ├── requirements.md
-│   └── work-plan.md
-└── src/
-    ├── gameState.js
-    ├── sketch.js
-    └── ui.js
-```
+1. open terminal in ./casion-clicker
+2. `npm install` -> install dependencies
+3. `npm run dev` -> starts Live Server
+
+## Deploying
+
+1. open terminal in ./casion-clicker
+2. `npm install` -> install dependencies
+3. `npm run build` -> builds (transpile, package, minimize) project into ./dist
+4. deploy ./dist contents to web server of choice
 
 ## Git Workflow
 
-Die Hauptversion liegt auf `main`.
+The main version lives on `main`.
 
-Jede Person arbeitet in einer eigenen Branch:
+Each person works in their own branch:
 
 ```bash
-git checkout -b feature/mein-thema
+git checkout -b feature/my-topic
 ```
 
-Beispiele:
+Examples:
 
 - `feature/clicker-core`
 - `feature/casino-games`
 - `feature/ui-docs`
 
-Vor dem Push:
+Before pushing:
 
 ```bash
-git status
+# 1. Create and work on your branch
+git checkout -b feature/my-topic
+
+# ... make changes ...
+
+# 2. Before merging, update your branch with main and resolve conflicts
+git checkout main
+git pull origin main
+git checkout feature/my-topic
+git merge main
+
+# ... resolve conflicts locally if there are any ...
+
+# 3. Push your updated feature branch
 git add .
-git commit -m "Kurz beschreiben, was gemacht wurde"
-git push -u origin feature/mein-thema
+git commit -m "Briefly describe what was done"
+git push -u origin feature/my-topic
+
+# 4. Merge your finished branch into main
+git checkout main
+git merge feature/my-topic
+git push origin main
 ```
 
-Danach Merge Request in GitLab erstellen.
+## Team Allocation
 
-## Team-Aufteilung
+See [docs/work-plan.md](docs/work-plan.md).
 
-Siehe [docs/work-plan.md](docs/work-plan.md).
+## Documentation
 
-## Dokumentation
-
-Siehe [docs/requirements.md](docs/requirements.md).
+See [docs/requirements.md](docs/requirements.md).

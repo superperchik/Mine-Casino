@@ -1,32 +1,32 @@
-# Anforderungen
+# Requirements
 
-## Bootcamp-Vorgabe
+## Bootcamp Guidelines
 
-- Einfaches Game mit Java oder P5.js
-- Lauffaehiges Produkt
-- Dokumentation
-- Details muessen mit den Moodle-Anforderungen abgeglichen werden
+- Simple game using p5.js
+- Runnable product
+- Documentation
+- Details must be cross-referenced with the Moodle requirements
 
-## Unsere Spielidee
+## Our Game Idea
 
-Cookie Casino Clicker ist ein Clicker-Spiel mit Casino-Mechanik.
+Cookie Casino Clicker is a clicker game with casino mechanics.
 
-Der Spieler klickt auf einen Cookie, sammelt Coins und kann Upgrades kaufen.
-Mit Coins kann man Casino-Spins starten. Dabei gibt es eine Gewinnchance, aber auch Risiko.
+The player clicks on a cookie, collects coins, and can buy upgrades.
+Coins can be used to play casino spins, which offer a chance to win but also come with risk.
 
 ## Minimum Viable Product
 
-- Spiel startet im Browser
-- Cookie ist anklickbar
-- Coins werden sichtbar hochgezaehlt
-- Mindestens zwei Upgrades
-- Mindestens ein Casino-Feature
-- Kurze Anleitung und Team-Dokumentation
-- Speicherstand mit `localStorage`
+- Game starts in the browser
+- Cookie is clickable
+- Coin count increases visibly
+- At least two upgrades
+- At least one casino feature
+- Short guide and team documentation
+- Game state saved using `localStorage`
 
-## Optionale Erweiterungen
+## Optional Extensions
 
-- Sounds und Animationen
-- Mehr Casino-Minispiele
-- Balancing der Kosten und Gewinnchancen
-- Endscreen oder Highscore
+- Sounds and animations
+- More casino minigames
+- Balancing of costs and winning odds
+- End screen or high score
