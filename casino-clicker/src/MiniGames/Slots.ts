@@ -7,7 +7,8 @@ type SlotSymbol = (typeof SLOT_SYMBOLS)[number];
 export default class Slots implements MiniGame {
   gameState: GameState;
   canvas: p5;
-  relatedView: HTMLElement;
+  sidebarView: HTMLElement;
+  sidebarButton: HTMLElement;
 
   private slots: [SlotSymbol, SlotSymbol, SlotSymbol];
   private finalSlots: [SlotSymbol, SlotSymbol, SlotSymbol];
@@ -21,10 +22,16 @@ export default class Slots implements MiniGame {
   private readonly jackpotMultiplier = 10;
   private readonly pairMultiplier = 1.25;
 
-  constructor(gameState: GameState, canvas: p5, relatedView: HTMLElement) {
+  constructor(
+    gameState: GameState,
+    canvas: p5,
+    relatedView: HTMLElement,
+    relatedButton: HTMLElement,
+  ) {
     this.gameState = gameState;
     this.canvas = canvas;
-    this.relatedView = relatedView;
+    this.sidebarView = relatedView;
+    this.sidebarButton = relatedButton;
 
     this.slots = ["X", "Y", "Z"];
     this.finalSlots = ["X", "Y", "Z"];
@@ -141,7 +148,9 @@ export default class Slots implements MiniGame {
       stats.textContent = `Coins: ${Math.floor(this.gameState.chips)}`;
     }
 
-    const betInput = document.getElementById("slot-bet") as HTMLInputElement | null;
+    const betInput = document.getElementById(
+      "slot-bet",
+    ) as HTMLInputElement | null;
     if (betInput) {
       this.setBet(betInput.valueAsNumber);
       betInput.max = String(Math.max(0, Math.floor(this.gameState.chips)));
@@ -149,25 +158,32 @@ export default class Slots implements MiniGame {
       betInput.disabled = this.spinning;
     }
 
-    const betDown = document.getElementById("slot-bet-down") as HTMLButtonElement | null;
+    const betDown = document.getElementById(
+      "slot-bet-down",
+    ) as HTMLButtonElement | null;
     if (betDown) {
       betDown.disabled = this.spinning || this.bet <= 0;
     }
 
-    const betUp = document.getElementById("slot-bet-up") as HTMLButtonElement | null;
+    const betUp = document.getElementById(
+      "slot-bet-up",
+    ) as HTMLButtonElement | null;
     if (betUp) {
-      betUp.disabled = this.spinning || this.bet >= Math.floor(this.gameState.chips);
+      betUp.disabled =
+        this.spinning || this.bet >= Math.floor(this.gameState.chips);
     }
 
-    const spinButton = document.getElementById("slot-spin") as HTMLButtonElement | null;
+    const spinButton = document.getElementById(
+      "slot-spin",
+    ) as HTMLButtonElement | null;
     if (spinButton) {
-      spinButton.disabled = this.spinning || this.gameState.chips < 1 || this.bet < 1;
+      spinButton.disabled =
+        this.spinning || this.gameState.chips < 1 || this.bet < 1;
     }
 
     const slotInfo = document.getElementById("slot-info");
     if (slotInfo) {
-      slotInfo.textContent =
-        `${this.message} Einsatz: ${this.bet} | 2 gleiche: x${this.pairMultiplier} | Jackpot: x${this.jackpotMultiplier}`;
+      slotInfo.textContent = `${this.message} Einsatz: ${this.bet} | 2 gleiche: x${this.pairMultiplier} | Jackpot: x${this.jackpotMultiplier}`;
     }
 
     const message = document.getElementById("message");

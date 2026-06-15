@@ -17,7 +17,8 @@ type Phase = "betting" | "playing" | "done";
 export class Blackjack implements MiniGame {
   gameState: GameState;
   canvas: p5;
-  relatedView: HTMLElement;
+  sidebarView: HTMLElement;
+  sidebarButton: HTMLElement;
 
   message: string;
   phase: Phase;
@@ -28,10 +29,16 @@ export class Blackjack implements MiniGame {
 
   uiReady: boolean; // verhindert, dass Listener jeden Frame neu angehaengt werden
 
-  constructor(gameState: GameState, canvas: p5, relatedView: HTMLElement) {
+  constructor(
+    gameState: GameState,
+    canvas: p5,
+    relatedView: HTMLElement,
+    relatedButton: HTMLElement,
+  ) {
     this.gameState = gameState;
     this.canvas = canvas;
-    this.relatedView = relatedView;
+    this.sidebarView = relatedView;
+    this.sidebarButton = relatedButton;
 
     this.message = "Lege deinen Einsatz fest und druecke Deal.";
     this.phase = "betting";

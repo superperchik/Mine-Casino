@@ -8,8 +8,20 @@ type Phase = "betting" | "spinning" | "done";
 
 const WHEEL: Color[] = [
   "green",
-  "red", "black", "red", "black", "red", "black", "red",
-  "black", "red", "black", "red", "black", "red", "black",
+  "red",
+  "black",
+  "red",
+  "black",
+  "red",
+  "black",
+  "red",
+  "black",
+  "red",
+  "black",
+  "red",
+  "black",
+  "red",
+  "black",
 ];
 
 const PAYOUT: Record<Color, number> = {
@@ -22,7 +34,8 @@ export default class Roulette implements MiniGame {
   gameState: GameState;
   canvas: p5;
   message: string;
-  relatedView: HTMLElement;
+  sidebarView: HTMLElement;
+  sidebarButton: HTMLElement;
 
   phase: Phase;
   bet: number;
@@ -37,10 +50,16 @@ export default class Roulette implements MiniGame {
 
   uiReady: boolean;
 
-  constructor(gameState: GameState, canvas: p5, relatedView: HTMLElement) {
+  constructor(
+    gameState: GameState,
+    canvas: p5,
+    relatedView: HTMLElement,
+    relatedButton: HTMLElement,
+  ) {
     this.gameState = gameState;
     this.canvas = canvas;
-    this.relatedView = relatedView;
+    this.sidebarView = relatedView;
+    this.sidebarButton = relatedButton;
 
     this.message = "Farbe waehlen, Einsatz festlegen und drehen.";
     this.phase = "betting";
@@ -172,7 +191,9 @@ export default class Roulette implements MiniGame {
       this.canvas.fill(this.fillFor(this.resultColor));
       this.canvas.circle(cx - 95, y, 26);
 
-      this.canvas.fill(won ? this.canvas.color(80, 220, 120) : this.canvas.color(230, 90, 90));
+      this.canvas.fill(
+        won ? this.canvas.color(80, 220, 120) : this.canvas.color(230, 90, 90),
+      );
       this.canvas.textSize(22);
       this.canvas.text(
         `Ergebnis: ${this.colorLabel(this.resultColor)} — ${won ? "GEWONNEN" : "VERLOREN"}`,
@@ -215,14 +236,7 @@ export default class Roulette implements MiniGame {
     const tipY = cy - radius - 4;
     this.canvas.noStroke();
     this.canvas.fill(245, 196, 81);
-    this.canvas.triangle(
-      cx - 14,
-      tipY - 22,
-      cx + 14,
-      tipY - 22,
-      cx,
-      tipY + 6,
-    );
+    this.canvas.triangle(cx - 14, tipY - 22, cx + 14, tipY - 22, cx, tipY + 6);
   };
 
   fillFor = (color: Color): p5.Color => {
@@ -268,7 +282,9 @@ export default class Roulette implements MiniGame {
     document.getElementById("roul-bet")!.textContent = `Einsatz: ${this.bet}`;
     document.getElementById("message")!.textContent = this.message;
 
-    const betDown = document.getElementById("roul-bet-down") as HTMLButtonElement;
+    const betDown = document.getElementById(
+      "roul-bet-down",
+    ) as HTMLButtonElement;
     const betUp = document.getElementById("roul-bet-up") as HTMLButtonElement;
     const red = document.getElementById("roul-red") as HTMLButtonElement;
     const black = document.getElementById("roul-black") as HTMLButtonElement;

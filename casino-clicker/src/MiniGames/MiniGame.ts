@@ -5,7 +5,8 @@ export default interface MiniGame {
   message: string;
   gameState: GameState;
   canvas: p5;
-  relatedView: HTMLElement
+  sidebarView: HTMLElement;
+  sidebarButton: HTMLElement;
 
   displayCanvas(): void;
   displaySidebar(): void;

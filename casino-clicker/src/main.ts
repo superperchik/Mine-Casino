@@ -5,6 +5,15 @@ import Slots from "./MiniGames/Slots";
 import Roulette from "./MiniGames/Roulette";
 import "./styles.css";
 import p5 from "p5";
+import type MiniGame from "./MiniGames/MiniGame";
+
+const setGame = (game: MiniGame) => {
+  gameState.currentGame!.sidebarView.classList.remove("active");
+  gameState.currentGame!.sidebarButton.classList.remove("active");
+  game.sidebarView.classList.add("active");
+  game.sidebarButton.classList.add("active");
+  gameState.currentGame = game;
+};
 
 const runGame = (p: p5): void => {
   p.setup = () => {
@@ -44,81 +53,41 @@ const minerGame = new Miner(
   gameState,
   canvas,
   document.getElementById("clicker-view")!,
+  document.getElementById("tab-clicker")!,
 );
+document
+  .getElementById("tab-clicker")
+  ?.addEventListener("click", () => setGame(minerGame));
+
 const slotGame = new Slots(
   gameState,
   canvas,
   document.getElementById("slots-view")!,
+  document.getElementById("tab-slots")!,
 );
+document
+  .getElementById("tab-slots")
+  ?.addEventListener("click", () => setGame(slotGame));
+
 const bjGame = new Blackjack(
   gameState,
   canvas,
   document.getElementById("bj-view")!,
+  document.getElementById("tab-bj")!,
 );
+document
+  .getElementById("tab-bj")
+  ?.addEventListener("click", () => setGame(bjGame));
+
 const rouletteGame = new Roulette(
   gameState,
   canvas,
   document.getElementById("roulette-view")!,
+  document.getElementById("tab-roulette")!,
 );
+document
+  .getElementById("tab-roulette")
+  ?.addEventListener("click", () => setGame(rouletteGame));
 
 gameState.currentGame = minerGame;
 gameState.currentGame.displaySidebar();
-
-document.getElementById("tab-clicker")?.addEventListener("click", () => {
-  gameState.currentGame!.relatedView.classList.remove("active");
-  gameState.currentGame = minerGame;
-});
-
-document.getElementById("tab-slots")?.addEventListener("click", () => {
-  gameState.currentGame!.relatedView.classList.remove("active");
-  gameState.currentGame = slotGame;
-});
-
-document.getElementById("tab-bj")?.addEventListener("click", () => {
-  gameState.currentGame!.relatedView.classList.remove("active");
-  gameState.currentGame = bjGame;
-});
-
-document.getElementById("tab-roulette")?.addEventListener("click", () => {
-  gameState.currentGame!.relatedView.classList.remove("active");
-  gameState.currentGame = rouletteGame;
-});
-
-// const slotsButton = document.getElementById("tab-slots");
-// slotsButton!.addEventListener("click", () => {
-//   clickerButton!.classList.remove("active");
-//   bjButton!.classList.remove("active");
-//   rouletteButton!.classList.remove("active");
-//   slotsButton!.classList.add("active");
-//   gameState.currentGame = slotGame;
-//   document.getElementById("clicker-view")!.classList.remove("active");
-//   document.getElementById("bj-view")!.classList.remove("active");
-//   document.getElementById("roulette-view")!.classList.remove("active");
-//   document.getElementById("slots-view")!.classList.add("active");
-// });
-
-// const bjButton = document.getElementById("tab-bj");
-// bjButton!.addEventListener("click", () => {
-//   clickerButton!.classList.remove("active");
-//   slotsButton!.classList.remove("active");
-//   rouletteButton!.classList.remove("active");
-//   bjButton!.classList.add("active");
-//   gameState.currentGame = bjGame;
-//   document.getElementById("clicker-view")!.classList.remove("active");
-//   document.getElementById("slots-view")!.classList.remove("active");
-//   document.getElementById("roulette-view")!.classList.remove("active");
-//   document.getElementById("bj-view")!.classList.add("active");
-// });
-
-// const rouletteButton = document.getElementById("tab-roulette");
-// rouletteButton!.addEventListener("click", () => {
-//   clickerButton!.classList.remove("active");
-//   slotsButton!.classList.remove("active");
-//   bjButton!.classList.remove("active");
-//   rouletteButton!.classList.add("active");
-//   gameState.currentGame = rouletteGame;
-//   document.getElementById("clicker-view")!.classList.remove("active");
-//   document.getElementById("slots-view")!.classList.remove("active");
-//   document.getElementById("bj-view")!.classList.remove("active");
-//   document.getElementById("roulette-view")!.classList.add("active");
-// });

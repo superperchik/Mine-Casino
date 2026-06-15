@@ -18,7 +18,8 @@ type Pickaxe = {
 export class Miner implements MiniGame {
   gameState: GameState;
   canvas: p5;
-  relatedView: HTMLElement
+  sidebarView: HTMLElement;
+  sidebarButton: HTMLElement;
 
   message: string;
   autoUpgradeCost: number;
@@ -35,10 +36,16 @@ export class Miner implements MiniGame {
   nextPickaxe!: Pickaxe;
   pickaxesLoaded: boolean;
 
-  constructor(gameState: GameState, canvas: p5, relatedView: HTMLElement) {
+  constructor(
+    gameState: GameState,
+    canvas: p5,
+    relatedView: HTMLElement,
+    relatedButton: HTMLElement,
+  ) {
     this.gameState = gameState;
     this.canvas = canvas;
-    this.relatedView = relatedView;
+    this.sidebarView = relatedView;
+    this.sidebarButton = relatedButton;
 
     this.message = "Miner";
     this.autoUpgradeCost = 5;
