@@ -1,6 +1,7 @@
 import GameState from "./GameState";
 import { Miner } from "./MiniGames/Miner";
 import type MiniGame from "./MiniGames/MiniGame";
+import Slots from "./MiniGames/Slots";
 import "./styles.css";
 import p5 from "p5";
 
@@ -44,7 +45,7 @@ const createGameListItem = (game: MiniGame) => {
 
 const gameState = new GameState();
 const canvas = new p5(runGame);
-gameState.currentGame = new Miner(gameState, canvas);
+gameState.currentGame = new Slots(gameState, canvas);
 gameState.currentGame.displaySidebar();
 
 const gameList = document.getElementById("game-list");
