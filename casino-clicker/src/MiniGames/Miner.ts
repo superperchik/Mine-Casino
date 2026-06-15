@@ -24,8 +24,9 @@ export class Miner implements MiniGame {
     this.clickUpgradeCost = 10;
     this.coinsPerClick = 1;
     this.autoUpgradeCost = 5;
-    this.cookieX = gameState.canvasWidth;
-    this.cookieY = gameState.canvasWidth;
+
+    this.cookieX = gameState.canvasWidth / 2;
+    this.cookieY = gameState.canvasHeight / 2 + 20;
 
     this.cookieRadius = 110;
     this.lastAutoTick = 0;
