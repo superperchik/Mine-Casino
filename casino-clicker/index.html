@@ -14,9 +14,13 @@
           <h1>Cookie Casino</h1>
           <p id="stats">Coins: 0</p>
 
-          <div class="tabs" role="tablist" aria-label="Game areas">
-            <button id="tab-clicker" class="tab-button active" type="button">Clicker</button>
-            <button id="tab-slots" class="tab-button" type="button">Slots</button>
+          <div class="tabs" id="navbar" role="tablist" aria-label="Game areas">
+            <button id="tab-clicker" class="tab-button active" type="button">
+              Clicker
+            </button>
+            <button id="tab-slots" class="tab-button" type="button">
+              Slots
+            </button>
           </div>
 
           <div id="clicker-view" class="tab-view active">
@@ -26,16 +30,14 @@
           </div>
 
           <div id="slots-view" class="tab-view">
-            <form id="slots-form" class="bet-form">
-              <label for="slot-bet">Einsatz</label>
-              <div class="bet-controls">
-                <button id="slot-bet-down" type="button">-</button>
-                <input id="slot-bet" type="number" min="0" value="1" />
-                <button id="slot-bet-up" type="button">+</button>
-              </div>
-              <button id="slot-spin" type="submit">Slots starten</button>
-              <p id="slot-info">Drei gleiche Symbole zahlen x10.</p>
-            </form>
+            <label for="slot-bet">Einsatz</label>
+            <div class="bet-controls">
+              <button id="slot-bet-down" type="button">-</button>
+              <input id="slot-bet" type="number" min="0" value="1" />
+              <button id="slot-bet-up" type="button">+</button>
+            </div>
+            <button id="slot-spin">Slots starten</button>
+            <p id="slot-info">Drei gleiche Symbole zahlen x10.</p>
           </div>
 
           <p id="message">Klick den Cookie und baue dein Casino-Imperium.</p>

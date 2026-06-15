@@ -45,8 +45,26 @@ const createGameListItem = (game: MiniGame) => {
 
 const gameState = new GameState();
 const canvas = new p5(runGame);
-gameState.currentGame = new Slots(gameState, canvas);
+
+const minerGame = new Miner(gameState, canvas);
+const slotGame = new Slots(gameState, canvas);
+gameState.currentGame = minerGame;
 gameState.currentGame.displaySidebar();
 
-const gameList = document.getElementById("game-list");
-gameList?.appendChild(createGameListItem(gameState.currentGame));
+const clickerButton = document.getElementById("tab-clicker");
+clickerButton!.addEventListener("click", () => {
+  slotsButton!.classList.remove("active");
+  clickerButton!.classList.add("active");
+  gameState.currentGame = minerGame;
+  document.getElementById("slots-view")!.classList.remove("active");
+  document.getElementById("clicker-view")!.classList.add("active");
+});
+
+const slotsButton = document.getElementById("tab-slots");
+slotsButton!.addEventListener("click", () => {
+  clickerButton!.classList.remove("active");
+  slotsButton!.classList.add("active");
+  gameState.currentGame = slotGame;
+  document.getElementById("clicker-view")!.classList.remove("active");
+  document.getElementById("slots-view")!.classList.add("active");
+});
