@@ -5,7 +5,7 @@ let lastAutoTick = 0;
 
 function setup() {
   const canvas = createCanvas(720, 520);
-  canvas.parent('canvas-holder');
+  canvas.parent("canvas-holder");
 
   cookieX = width / 2;
   cookieY = height / 2 + 20;
@@ -43,7 +43,7 @@ function drawCasinoBackground() {
   fill(245, 196, 81);
   textAlign(CENTER, CENTER);
   textSize(30);
-  text('777', width / 2, 58);
+  text("777", width / 2, 58);
 
   fill(70, 28, 35);
   rect(0, height - 80, width, 80);
