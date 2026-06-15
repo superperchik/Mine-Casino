@@ -2,20 +2,38 @@ import type p5 from "p5";
 import type GameState from "../GameState";
 import type MiniGame from "./MiniGame";
 
+type Ore = {
+  name: string;
+  value: number;
+  img: p5.Image;
+};
+
+type Pickaxe = {
+  name: string;
+  multiplier: number;
+  cost: number;
+  img: p5.Image;
+};
+
 export class Miner implements MiniGame {
   gameState: GameState;
   canvas: p5;
   name: string;
 
   message: string;
-  clickUpgradeCost: number;
-  coinsPerClick: number;
   autoUpgradeCost: number;
-  cookieX: number;
-  cookieY: number;
-  cookieRadius: number;
+  autoMiners: number;
   lastAutoTick: number;
   autoCoinsPerSecond: number;
+
+  ores: Map<string, Ore>;
+  currentOre!: Ore;
+  oresLoaded: boolean;
+
+  pickaxes: Map<string, Pickaxe>;
+  currentPickaxe!: Pickaxe;
+  nextPickaxe!: Pickaxe;
+  pickaxesLoaded: boolean;
 
   constructor(gameState: GameState, canvas: p5) {
     this.gameState = gameState;
@@ -23,150 +41,185 @@ export class Miner implements MiniGame {
     this.name = "Miner";
 
     this.message = "Miner";
-    this.clickUpgradeCost = 10;
-    this.coinsPerClick = 1;
     this.autoUpgradeCost = 5;
-
-    this.cookieX = gameState.canvasWidth / 2;
-    this.cookieY = gameState.canvasHeight / 2 + 20;
-
-    this.cookieRadius = 110;
     this.lastAutoTick = 0;
     this.autoCoinsPerSecond = 0;
+    this.autoMiners = 0;
+
+    this.pickaxes = new Map();
+    this.createPickaxes();
+
+    this.ores = new Map();
+    this.createOres();
+
+    this.pickaxesLoaded = false;
+    this.oresLoaded = false;
   }
 
-  displayCanvas = (): any => {
-    this.drawCookie();
-    this.drawHud();
+  createPickaxes = async () => {
+    const pickaxeBasePath = "../../assets/images/pickaxes/";
 
+    this.pickaxes.set("stone", {
+      name: "Stone",
+      multiplier: 1,
+      cost: 0,
+      img: await this.canvas.loadImage(pickaxeBasePath + "stone_pickaxe.png"),
+    });
+    this.pickaxes.set("iron", {
+      name: "Iron",
+      multiplier: 2,
+      cost: 100,
+      img: await this.canvas.loadImage(pickaxeBasePath + "iron_pickaxe.png"),
+    });
+    this.pickaxes.set("gold", {
+      name: "Gold",
+      multiplier: 5,
+      cost: 10000,
+      img: await this.canvas.loadImage(pickaxeBasePath + "golden_pickaxe.png"),
+    });
+    this.pickaxes.set("diamond", {
+      name: "Diamond",
+      multiplier: 5,
+      cost: 1000000,
+      img: await this.canvas.loadImage(pickaxeBasePath + "diamond_pickaxe.png"),
+    });
+
+    this.currentPickaxe = this.pickaxes.get("stone")!;
+    this.nextPickaxe = this.pickaxes.get("iron")!;
+    this.pickaxesLoaded = true;
+  };
+
+  createOres = async () => {
+    const oreBasePath = "../../assets/images/ores/";
+
+    this.ores.set("coal", {
+      name: "Coal",
+      value: 5,
+      img: await this.canvas.loadImage(oreBasePath + "coal/coal_ore.png"),
+    });
+    this.ores.set("iron", {
+      name: "Iron",
+      value: 10,
+      img: await this.canvas.loadImage(oreBasePath + "iron/iron_ore.png"),
+    });
+    this.ores.set("gold", {
+      name: "Gold",
+      value: 20,
+      img: await this.canvas.loadImage(oreBasePath + "gold/gold_ore.png"),
+    });
+    this.ores.set("diamond", {
+      name: "Diamond",
+      value: 50,
+      img: await this.canvas.loadImage(oreBasePath + "diamond/diamond_ore.png"),
+    });
+
+    this.currentOre = this.ores.get("coal")!;
+    this.oresLoaded = true;
+  };
+
+  runUpdate = (): void => {
     if (this.canvas.millis() - this.lastAutoTick >= 1000) {
-      this.addCoins(this.autoCoinsPerSecond);
+      this.gameState.addCoins(
+        this.autoMiners *
+          this.currentPickaxe.multiplier *
+          this.ores.get("coal")!.value,
+      );
       this.lastAutoTick = this.canvas.millis();
     }
 
-    this.mousePressed();
-
-    this.updateUi();
+    this.canvas.mousePressed = this.orePressed;
   };
 
-  displaySidebar = (): any => {
-    this.setupUi();
-    this.updateUi();
-  };
-
-  addCoins = (amount: number) => {
-    this.gameState.coins += amount;
-  };
-
-  buyClickUpgrade = () => {
-    if (this.gameState.coins < this.clickUpgradeCost) {
-      this.message = "Nicht genug Coins fuer das Klick-Upgrade.";
-      return;
+  displayCanvas = (): void => {
+    if (this.pickaxesLoaded && this.oresLoaded) {
+      this.drawOre();
+      this.updateUi();
     }
-
-    this.addCoins(-this.clickUpgradeCost);
-    this.coinsPerClick += 1;
-    this.clickUpgradeCost = Math.ceil(this.clickUpgradeCost * 1.6);
-    this.message = "Klick-Upgrade gekauft.";
   };
 
-  buyAutoUpgrade = () => {
+  displaySidebar = (): void => {
+    if (this.pickaxesLoaded && this.oresLoaded) {
+      this.setupUi();
+    }
+  };
+
+  buyNextPickaxe = () => {
+    if (this.gameState.coins >= this.nextPickaxe.cost) {
+      this.gameState.addCoins(-this.nextPickaxe.cost);
+      this.currentPickaxe = this.nextPickaxe;
+
+      switch (this.currentPickaxe.name) {
+        case "Iron":
+          this.nextPickaxe = this.pickaxes.get("gold")!;
+          break;
+        case "Gold":
+          this.nextPickaxe = this.pickaxes.get("diamond")!;
+          break;
+        default:
+          break;
+      }
+    } else {
+      this.message = "Not enough chips!";
+    }
+  };
+
+  buyAutoMiner = () => {
     if (this.gameState.coins < this.autoUpgradeCost) {
       this.message = "Nicht genug Coins fuer den Auto-Baecker.";
       return;
     }
 
-    this.addCoins(-this.autoUpgradeCost);
+    this.gameState.addCoins(-this.autoUpgradeCost);
     this.autoUpgradeCost = Math.ceil(this.autoUpgradeCost * 1.8);
+    this.autoMiners++;
     this.message = "Auto-Baecker aktiviert.";
   };
 
-  casinoSpin = () => {
-    const price = 20;
-
-    if (this.gameState.coins < price) {
-      this.message = "Casino Spin kostet 20 Coins.";
-      return;
-    }
-
-    this.addCoins(-price);
-    const roll = Math.random();
-
-    if (roll < 0.12) {
-      this.addCoins(150);
-      this.message = "Jackpot! +150 Coins";
-    } else if (roll < 0.45) {
-      this.addCoins(40);
-      this.message = "Gewonnen! +40 Coins";
-    } else {
-      this.message = "Leider verloren. Noch eine Runde?";
-    }
-  };
-
-  drawCookie = () => {
-    this.canvas.stroke(95, 55, 26);
-    this.canvas.strokeWeight(5);
-    this.canvas.fill(179, 112, 48);
-    this.canvas.circle(this.cookieX, this.cookieY, this.cookieRadius * 2);
-
-    this.canvas.noStroke();
-    this.canvas.fill(90, 52, 32);
-    this.canvas.circle(this.cookieX - 42, this.cookieY - 34, 18);
-    this.canvas.circle(this.cookieX + 26, this.cookieY - 44, 24);
-    this.canvas.circle(this.cookieX - 18, this.cookieY + 32, 22);
-    this.canvas.circle(this.cookieX + 52, this.cookieY + 28, 16);
-    this.canvas.circle(this.cookieX + 4, this.cookieY - 6, 14);
-  };
-
-  drawHud = () => {
-    this.canvas.noStroke();
-    this.canvas.fill(244, 240, 232);
-    this.canvas.textAlign(this.canvas.CENTER, this.canvas.CENTER);
-    this.canvas.textSize(22);
-    this.canvas.text(
-      `Coins: ${Math.floor(this.gameState.coins)}`,
-      this.canvas.width / 2,
-      112,
+  drawOre = () => {
+    this.canvas.image(
+      this.ores.get("coal")!.img,
+      this.gameState.canvasWidth / 2 - 100,
+      this.gameState.canvasHeight / 2 - 100,
+      200,
+      200,
     );
   };
 
-  mousePressed = () => {
-    let distanceToCookie = this.canvas.dist(
+  orePressed = () => {
+    const distanceToOre = this.canvas.dist(
       this.canvas.mouseX,
       this.canvas.mouseY,
-      this.cookieX,
-      this.cookieY,
+      this.gameState.canvasWidth / 2 - 100,
+      this.gameState.canvasHeight / 2 - 100,
     );
 
-    if (distanceToCookie <= this.cookieRadius) {
-      this.addCoins(this.coinsPerClick);
-      this.message = `+${this.coinsPerClick} Coins`;
+    if (distanceToOre <= 200) {
+      this.gameState.addCoins(
+        this.currentOre.value * this.currentPickaxe.multiplier,
+      );
+      this.message = `+${this.currentOre.value * this.currentPickaxe.multiplier} Coins`;
     }
   };
 
   setupUi = () => {
     document
       .getElementById("upgrade-click")!
-      .addEventListener("click", this.buyClickUpgrade);
+      .addEventListener("click", this.buyNextPickaxe);
     document
       .getElementById("upgrade-auto")!
-      .addEventListener("click", this.buyAutoUpgrade);
-    document
-      .getElementById("casino-spin")!
-      .addEventListener("click", this.casinoSpin);
+      .addEventListener("click", this.buyAutoMiner);
   };
 
   updateUi = () => {
     document.getElementById("stats")!.textContent =
-      `Coins: ${Math.floor(this.gameState.coins)} | Klick: ${this.coinsPerClick}`;
+      `Coins: ${Math.floor(this.gameState.coins)} | Klick: ${this.currentOre.value * this.currentPickaxe.multiplier}`;
 
     document.getElementById("upgrade-click")!.textContent =
-      `Upgrade Klick (${this.clickUpgradeCost})`;
+      `Upgrade Pickaxe to ${this.nextPickaxe.name} (${this.nextPickaxe.cost})`;
 
     document.getElementById("upgrade-auto")!.textContent =
       `Auto-Baecker (${this.autoUpgradeCost})`;
 
-    document.getElementById("casino-spin")!.textContent = "Casino Spin (20)";
     document.getElementById("message")!.textContent = this.message;
   };
 }

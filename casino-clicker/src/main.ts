@@ -20,6 +20,7 @@ const runGame = (p: p5): void => {
     drawCasinoBackground();
 
     if (gameState.currentGame) {
+      minerGame.runUpdate();
       gameState.currentGame.displayCanvas();
       gameState.currentGame.displaySidebar();
     }
@@ -31,7 +32,6 @@ const drawCasinoBackground = () => {
   canvas.fill(245, 196, 81);
   canvas.textAlign(canvas.CENTER, canvas.CENTER);
   canvas.textSize(30);
-  canvas.text("777", canvas.width / 2, 58);
 
   canvas.fill(70, 28, 35);
   canvas.rect(0, canvas.height - 80, canvas.width, 80);
