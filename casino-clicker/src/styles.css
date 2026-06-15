@@ -63,6 +63,10 @@ button:disabled {
   opacity: 0.45;
 }
 
+button.active {
+  outline: 3px solid #fff;
+}
+
 .tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
