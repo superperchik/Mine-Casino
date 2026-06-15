@@ -15,3 +15,21 @@ chance to get better ores
 can upgrade pickaxe
 
 click on ore to get coins depending on pickaxe + ore mined
+
+
+
+class bla {
+  message: string;
+
+  constructor() {
+    this.message = "blub";
+  }
+
+  blaFunc() {
+    console.log(this.message); //undefined
+  }
+
+  blaLambda = () => {
+    console.log(this.message) //blub
+  }
+}
