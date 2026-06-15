@@ -22,11 +22,11 @@ Mit Coins kann man Casino-Spins starten. Dabei gibt es eine Gewinnchance, aber a
 - Mindestens zwei Upgrades
 - Mindestens ein Casino-Feature
 - Kurze Anleitung und Team-Dokumentation
+- Speicherstand mit `localStorage`
 
 ## Optionale Erweiterungen
 
 - Sounds und Animationen
-- Speicherstand mit `localStorage`
 - Mehr Casino-Minispiele
 - Balancing der Kosten und Gewinnchancen
 - Endscreen oder Highscore

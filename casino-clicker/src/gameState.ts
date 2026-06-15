@@ -1,58 +1,67 @@
-const gameState = {
-  coins: 0,
-  coinsPerClick: 1,
-  coinsPerSecond: 0,
-  clickUpgradeCost: 25,
-  autoUpgradeCost: 75,
-  message: "Klick den Cookie und baue dein Casino-Imperium.",
-};
+export class GameState {
+  coins: number;
+  coinsPerClick: number;
+  coinsPerSecond: number;
+  clickUpgradeCost: number;
+  autoUpgradeCost: number;
+  message: string;
 
-function addCoins(amount) {
-  gameState.coins = Math.max(0, gameState.coins + amount);
-}
-
-function buyClickUpgrade() {
-  if (gameState.coins < gameState.clickUpgradeCost) {
-    gameState.message = "Nicht genug Coins fuer das Klick-Upgrade.";
-    return;
+  constructor() {
+    this.coins = 0;
+    this.coinsPerClick = 1;
+    this.coinsPerSecond = 0;
+    this.clickUpgradeCost = 25;
+    this.autoUpgradeCost = 75;
+    this.message = "Click the Cookie and build your gambling empire!";
   }
 
-  addCoins(-gameState.clickUpgradeCost);
-  gameState.coinsPerClick += 1;
-  gameState.clickUpgradeCost = Math.ceil(gameState.clickUpgradeCost * 1.6);
-  gameState.message = "Klick-Upgrade gekauft.";
-}
-
-function buyAutoUpgrade() {
-  if (gameState.coins < gameState.autoUpgradeCost) {
-    gameState.message = "Nicht genug Coins fuer den Auto-Baecker.";
-    return;
+  addCoins(amount: number) {
+    this.coins = Math.max(0, this.coins + amount);
   }
 
-  addCoins(-gameState.autoUpgradeCost);
-  gameState.coinsPerSecond += 1;
-  gameState.autoUpgradeCost = Math.ceil(gameState.autoUpgradeCost * 1.8);
-  gameState.message = "Auto-Baecker aktiviert.";
-}
+  buyClickUpgrade() {
+    if (this.coins < this.clickUpgradeCost) {
+      this.message = "Nicht genug Coins fuer das Klick-Upgrade.";
+      return;
+    }
 
-function casinoSpin() {
-  const price = 20;
-
-  if (gameState.coins < price) {
-    gameState.message = "Casino Spin kostet 20 Coins.";
-    return;
+    this.addCoins(-this.clickUpgradeCost);
+    this.coinsPerClick += 1;
+    this.clickUpgradeCost = Math.ceil(this.clickUpgradeCost * 1.6);
+    this.message = "Klick-Upgrade gekauft.";
   }
 
-  addCoins(-price);
-  const roll = Math.random();
+  buyAutoUpgrade() {
+    if (this.coins < this.autoUpgradeCost) {
+      this.message = "Nicht genug Coins fuer den Auto-Baecker.";
+      return;
+    }
 
-  if (roll < 0.12) {
-    addCoins(150);
-    gameState.message = "Jackpot! +150 Coins";
-  } else if (roll < 0.45) {
-    addCoins(40);
-    gameState.message = "Gewonnen! +40 Coins";
-  } else {
-    gameState.message = "Leider verloren. Noch eine Runde?";
+    this.addCoins(-this.autoUpgradeCost);
+    this.coinsPerSecond += 1;
+    this.autoUpgradeCost = Math.ceil(this.autoUpgradeCost * 1.8);
+    this.message = "Auto-Baecker aktiviert.";
+  }
+
+  casinoSpin() {
+    const price = 20;
+
+    if (this.coins < price) {
+      this.message = "Casino Spin kostet 20 Coins.";
+      return;
+    }
+
+    this.addCoins(-price);
+    const roll = Math.random();
+
+    if (roll < 0.12) {
+      this.addCoins(150);
+      this.message = "Jackpot! +150 Coins";
+    } else if (roll < 0.45) {
+      this.addCoins(40);
+      this.message = "Gewonnen! +40 Coins";
+    } else {
+      this.message = "Leider verloren. Noch eine Runde?";
+    }
   }
 }
