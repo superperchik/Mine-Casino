@@ -5,6 +5,7 @@ import type MiniGame from "./MiniGame";
 export class Miner implements MiniGame {
   gameState: GameState;
   canvas: p5;
+  name: string;
 
   message: string;
   clickUpgradeCost: number;
@@ -19,8 +20,9 @@ export class Miner implements MiniGame {
   constructor(gameState: GameState, canvas: p5) {
     this.gameState = gameState;
     this.canvas = canvas;
+    this.name = "Miner";
 
-    this.message = "Blablub";
+    this.message = "Miner";
     this.clickUpgradeCost = 10;
     this.coinsPerClick = 1;
     this.autoUpgradeCost = 5;
@@ -41,6 +43,7 @@ export class Miner implements MiniGame {
       this.addCoins(this.autoCoinsPerSecond);
       this.lastAutoTick = this.canvas.millis();
     }
+
     this.mousePressed();
 
     this.updateUi();
