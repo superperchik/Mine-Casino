@@ -1,11 +1,16 @@
 import GameState from "./GameState";
 import { Miner } from "./MiniGames/Miner";
+import type MiniGame from "./MiniGames/MiniGame";
+import Slots from "./MiniGames/Slots";
 import "./styles.css";
 import p5 from "p5";
 
 const runGame = (p: p5): void => {
   p.setup = () => {
-    const drawCanvas = p.createCanvas(720, 520);
+    const drawCanvas = p.createCanvas(
+      gameState.canvasWidth,
+      gameState.canvasHeight,
+    );
     drawCanvas.parent("canvas-holder");
   };
 
@@ -31,7 +36,17 @@ const drawCasinoBackground = () => {
   canvas.rect(0, canvas.height - 80, canvas.width, 80);
 };
 
+const createGameListItem = (game: MiniGame) => {
+  const listItem = document.createElement("li");
+  listItem.innerHTML = game.message;
+  listItem.addEventListener("click", () => (gameState.currentGame = game));
+  return listItem;
+};
+
 const gameState = new GameState();
 const canvas = new p5(runGame);
-gameState.currentGame = new Miner(gameState, canvas);
+gameState.currentGame = new Slots(gameState, canvas);
 gameState.currentGame.displaySidebar();
+
+const gameList = document.getElementById("game-list");
+gameList?.appendChild(createGameListItem(gameState.currentGame));

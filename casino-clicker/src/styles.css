@@ -63,6 +63,65 @@ button:disabled {
   opacity: 0.45;
 }
 
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.tab-button {
+  margin: 0;
+  background: #343434;
+  color: #f4f0e8;
+}
+
+.tab-button.active {
+  background: #f5c451;
+  color: #171717;
+}
+
+.tab-view {
+  display: none;
+}
+
+.tab-view.active {
+  display: block;
+}
+
+.bet-form label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.bet-controls {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  gap: 8px;
+  align-items: center;
+}
+
+.bet-controls button {
+  margin: 0;
+}
+
+.bet-controls input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px;
+  border: 2px solid #f5c451;
+  background: #121212;
+  color: #f4f0e8;
+  font: inherit;
+  text-align: center;
+}
+
+#slot-info {
+  min-height: 42px;
+  line-height: 1.4;
+}
+
 #message {
   min-height: 48px;
   line-height: 1.4;
