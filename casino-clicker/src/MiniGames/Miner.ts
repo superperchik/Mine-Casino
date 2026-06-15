@@ -165,14 +165,14 @@ export class Miner implements MiniGame {
 
   buyAutoMiner = () => {
     if (this.gameState.coins < this.autoUpgradeCost) {
-      this.message = "Nicht genug Coins fuer den Auto-Baecker.";
+      this.message = "Not enough chips for another auto-miner!";
       return;
     }
 
     this.gameState.addCoins(-this.autoUpgradeCost);
     this.autoUpgradeCost = Math.ceil(this.autoUpgradeCost * 1.8);
     this.autoMiners++;
-    this.message = "Auto-Baecker aktiviert.";
+    this.message = "Auto-Miner added!";
   };
 
   drawOre = () => {
@@ -212,13 +212,13 @@ export class Miner implements MiniGame {
 
   updateUi = () => {
     document.getElementById("stats")!.textContent =
-      `Coins: ${Math.floor(this.gameState.coins)} | Klick: ${this.currentOre.value * this.currentPickaxe.multiplier}`;
+      `Coins: ${Math.floor(this.gameState.coins)} | Click: ${this.currentOre.value * this.currentPickaxe.multiplier}`;
 
     document.getElementById("upgrade-click")!.textContent =
       `Upgrade Pickaxe to ${this.nextPickaxe.name} (${this.nextPickaxe.cost})`;
 
     document.getElementById("upgrade-auto")!.textContent =
-      `Auto-Baecker (${this.autoUpgradeCost})`;
+      `Auto-Miner (${this.autoUpgradeCost})`;
 
     document.getElementById("message")!.textContent = this.message;
   };
