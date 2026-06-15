@@ -1,8 +1,11 @@
+import type p5 from "p5";
 import type GameState from "../GameState";
 
 export default interface MiniGame {
-  // constructor(gameState: GameState): any;
+  message: string;
+  gameState: GameState;
+  canvas: p5;
 
-  displayCanvas(): any;
-  displaySidebar(): any;
+  displayCanvas(): void;
+  displaySidebar(): void;
 }

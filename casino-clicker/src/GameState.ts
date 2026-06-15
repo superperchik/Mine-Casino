@@ -11,4 +11,7 @@ export default class GameState {
     this.canvasHeight = 520;
     this.canvasWidth = 720;
   }
+  addCoins = (amount: number) => {
+    this.coins += amount;
+  };
 }
