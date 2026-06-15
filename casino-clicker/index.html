@@ -11,7 +11,6 @@
       <section class="game-shell">
         <div id="canvas-holder" aria-label="Cookie Casino Clicker game"></div>
         <aside class="panel">
-          <h1>Blackjack</h1>
           <p id="stats">Coins: 0</p>
 
           <div class="tabs" id="navbar" role="tablist" aria-label="Game areas">
@@ -21,6 +20,9 @@
             <button id="tab-slots" class="tab-button" type="button">
               Slots
             </button>
+            <button id="tab-bj" class="tab-button" type="button">
+              Blackjack
+            </button>
           </div>
 
           <div id="clicker-view" class="tab-view active">
@@ -29,12 +31,16 @@
             <button id="casino-spin" type="button">Casino Spin</button>
           </div>
 
-          <div class="bet-row">
-            <button id="bj-bet-down">- 10</button>
+          <div id="bj-view" class="tab-view">
+            <button id="bj-bet-down" type="button">- 10</button>
             <span id="bj-bet">Einsatz: 10</span>
-            <button id="bj-bet-up">+ 10</button>
+            <button id="bj-bet-up" type="button">+ 10</button>
+            <button id="bj-deal">Deal</button>
+            <button id="bj-hit">Hit</button>
+            <button id="bj-stand">Stand</button>
           </div>
 
+          <p id="message">Lege deinen Einsatz fest und druecke Deal.</p>
 
           <div id="slots-view" class="tab-view">
             <label for="slot-bet">Einsatz</label>
@@ -46,9 +52,7 @@
             <button id="slot-spin">Slots starten</button>
             <p id="slot-info">Drei gleiche Symbole zahlen x10.</p>
           </div>
-
           <p id="message">Klick den Cookie und baue dein Casino-Imperium.</p>
->>>>>>> casino-clicker/index.html
         </aside>
       </section>
     </main>
