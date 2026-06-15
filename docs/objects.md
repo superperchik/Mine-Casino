@@ -33,3 +33,15 @@ class bla {
     console.log(this.message) //blub
   }
 }
+
+
+
+# main.ts:
+  - const canvas: p5
+    - canvas.draw() -> gameState.currentGame.drawCanvas();
+                    -> gameState.currentGame.drawUi();
+  - const gameState: GameState
+    - currentGame: MiniGame:
+  - const miner: Miner; (MiniGame)
+  - const slots: 
+  - const slots: Slots; (MiniGame)
