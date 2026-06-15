@@ -1,18 +1,11 @@
-export class GameState {
+import type MiniGame from "./MiniGames/MiniGame";
+
+export default class GameState {
   coins: number;
-  coinsPerClick: number;
-  coinsPerSecond: number;
-  clickUpgradeCost: number;
-  autoUpgradeCost: number;
-  message: string;
+  currentGame?: MiniGame;
 
   constructor() {
     this.coins = 0;
-    this.coinsPerClick = 1;
-    this.coinsPerSecond = 0;
-    this.clickUpgradeCost = 25;
-    this.autoUpgradeCost = 75;
-    this.message = "Click the Cookie and build your gambling empire!";
   }
 
   addCoins(amount: number) {

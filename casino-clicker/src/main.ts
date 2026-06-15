@@ -1,4 +1,5 @@
-import { GameState } from "./gameState";
+import GameState from "./GameState";
+import { Miner } from "./MiniGames/Miner";
 import "./styles.css";
 import p5 from "p5";
 
@@ -23,6 +24,10 @@ const runGame = (p: p5): void => {
   p.draw = () => {
     p.background(23);
     drawCasinoBackground();
+
+
+    // gameState.currentGame.displayCanvas();
+
     drawCookie();
     drawHud();
 
@@ -110,4 +115,5 @@ function drawHud() {
 }
 
 const gameState = new GameState();
+gameState.currentGame = new Miner(gameState);
 const canvas = new p5(runGame);
