@@ -1,0 +1,15 @@
+image: node:lts
+
+pages:
+  stage: deploy
+  script:
+    - cd casino-clicker
+    - npm install
+    - npm run build
+    - mkdir -p ../public
+    - cp -a dist/. ../public/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"

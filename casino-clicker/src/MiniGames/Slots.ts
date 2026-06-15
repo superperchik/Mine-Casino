@@ -14,7 +14,8 @@ export default class Slots implements MiniGame {
   private spinning: boolean;
   private reelStopTimes: [number, number, number];
   private lastSymbolChangeTimes: [number, number, number];
-   message: string;
+  message: string;
+  private sidebarReady: boolean;
   private readonly jackpotMultiplier = 10;
   private readonly pairMultiplier = 1.25;
 
@@ -29,77 +30,147 @@ export default class Slots implements MiniGame {
     this.reelStopTimes = [0, 0, 0];
     this.lastSymbolChangeTimes = [0, 0, 0];
     this.message = "Drei gleiche Symbole zahlen x10.";
+    this.sidebarReady = false;
   }
-
 
   displayCanvas = (): void => {
     const result = this.update(this.canvas.millis());
     if (result) {
-     this.message = result;
+      this.message = result;
     }
     this.drawSlotsFrame();
   };
 
   drawSlotsFrame = () => {
-  const slots = this.getSlots();
-  const cellWidth = 150;
-  const cellHeight = 170;
-  const gap = 22;
-  const totalWidth = cellWidth * 3 + gap * 2;
-  const startX = (this.canvas.width - totalWidth) / 2;
-  const y = 170;
+    const slots = this.getSlots();
+    const cellWidth = 150;
+    const cellHeight = 170;
+    const gap = 22;
+    const totalWidth = cellWidth * 3 + gap * 2;
+    const startX = (this.canvas.width - totalWidth) / 2;
+    const y = 170;
 
-  this.canvas.noStroke();
-  this.canvas.fill(244, 240, 232);
-  this.canvas.textAlign(this.canvas.CENTER, this.canvas.CENTER);
-  this.canvas.textSize(26);
-  this.canvas.text("Slots", this.canvas.width / 2, 82);
+    this.canvas.noStroke();
+    this.canvas.fill(244, 240, 232);
+    this.canvas.textAlign(this.canvas.CENTER, this.canvas.CENTER);
+    this.canvas.textSize(26);
+    this.canvas.text("Slots", this.canvas.width / 2, 82);
 
-  this.canvas.textSize(16);
-  this.canvas.fill(245, 196, 81);
-  this.canvas.text("Drei gleiche Symbole gewinnen", this.canvas.width / 2, 118);
+    this.canvas.textSize(16);
+    this.canvas.fill(245, 196, 81);
+    this.canvas.text(
+      "Drei gleiche Symbole gewinnen",
+      this.canvas.width / 2,
+      118,
+    );
 
-  for (let index = 0; index < slots.length; index += 1) {
-    const x = startX + index * (cellWidth + gap);
-    this.drawSlotCell(x, y, cellWidth, cellHeight, slots[index]);
-  }
+    for (let index = 0; index < slots.length; index += 1) {
+      const x = startX + index * (cellWidth + gap);
+      this.drawSlotCell(x, y, cellWidth, cellHeight, slots[index]);
+    }
 
-  this.canvas.noStroke();
-  this.canvas.fill(244, 240, 232);
-  this.canvas.textSize(18);
-  this.canvas.text(this.spinning ? "Dreht..." : "Bereit", this.canvas.width / 2, 405);
-}
+    this.canvas.noStroke();
+    this.canvas.fill(244, 240, 232);
+    this.canvas.textSize(18);
+    this.canvas.text(
+      this.spinning ? "Dreht..." : "Bereit",
+      this.canvas.width / 2,
+      405,
+    );
+  };
 
+  drawSlotCell = (
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    symbol: string,
+  ): void => {
+    this.canvas.stroke(245, 196, 81);
+    this.canvas.strokeWeight(4);
+    this.canvas.fill(18, 18, 18);
+    this.canvas.rect(x, y, width, height, 8);
+    this.canvas.noStroke();
+    this.canvas.fill(245, 196, 81);
+    this.canvas.textAlign(this.canvas.CENTER, this.canvas.CENTER);
+    this.canvas.textSize(78);
+    this.canvas.text(symbol, x + width / 2, y + height / 2);
+  };
 
-drawSlotCell = (
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  symbol: string,
-): void => {
-  this.canvas.stroke(245, 196, 81);
-  this.canvas.strokeWeight(4);
-  this.canvas.fill(18, 18, 18);
-  this.canvas.rect(x, y, width, height, 8);
-  this.canvas.noStroke();
-  this.canvas.fill(245, 196, 81);
-  this.canvas.textAlign(this.canvas.CENTER, this.canvas.CENTER);
-  this.canvas.textSize(78);
-  this.canvas.text(symbol, x + width / 2, y + height / 2);
-}
+  displaySidebar = () => {
+    this.setupSidebar();
+    this.updateSidebar();
+  };
 
-displaySidebar = () => {
-  this.canvas.noStroke();
-  this.canvas.fill(244, 240, 232);
-  this.canvas.textAlign(this.canvas.CENTER, this.canvas.CENTER);
-  this.canvas.textSize(22);
-  this.canvas.text(`Coins: ${Math.floor(this.gameState.coins)}`, this.canvas.width / 2, 112);
-}
+  private setupSidebar = (): void => {
+    if (this.sidebarReady) {
+      return;
+    }
 
+    document.getElementById("slot-bet-down")?.addEventListener("click", () => {
+      this.decreaseBet();
+      this.updateSidebar();
+    });
 
+    document.getElementById("slot-bet-up")?.addEventListener("click", () => {
+      this.increaseBet();
+      this.updateSidebar();
+    });
 
+    document.getElementById("slot-bet")?.addEventListener("input", (event) => {
+      const input = event.currentTarget as HTMLInputElement;
+      this.setBet(input.valueAsNumber);
+      this.updateSidebar();
+    });
 
+    document.getElementById("slot-spin")?.addEventListener("click", () => {
+      this.message = this.startSpin(this.canvas.millis());
+      this.updateSidebar();
+    });
+
+    this.sidebarReady = true;
+  };
+
+  private updateSidebar = (): void => {
+    const stats = document.getElementById("stats");
+    if (stats) {
+      stats.textContent = `Coins: ${Math.floor(this.gameState.coins)}`;
+    }
+
+    const betInput = document.getElementById("slot-bet") as HTMLInputElement | null;
+    if (betInput) {
+      this.setBet(betInput.valueAsNumber);
+      betInput.max = String(Math.max(0, Math.floor(this.gameState.coins)));
+      betInput.value = String(this.bet);
+      betInput.disabled = this.spinning;
+    }
+
+    const betDown = document.getElementById("slot-bet-down") as HTMLButtonElement | null;
+    if (betDown) {
+      betDown.disabled = this.spinning || this.bet <= 0;
+    }
+
+    const betUp = document.getElementById("slot-bet-up") as HTMLButtonElement | null;
+    if (betUp) {
+      betUp.disabled = this.spinning || this.bet >= Math.floor(this.gameState.coins);
+    }
+
+    const spinButton = document.getElementById("slot-spin") as HTMLButtonElement | null;
+    if (spinButton) {
+      spinButton.disabled = this.spinning || this.gameState.coins < 1 || this.bet < 1;
+    }
+
+    const slotInfo = document.getElementById("slot-info");
+    if (slotInfo) {
+      slotInfo.textContent =
+        `${this.message} Einsatz: ${this.bet} | 2 gleiche: x${this.pairMultiplier} | Jackpot: x${this.jackpotMultiplier}`;
+    }
+
+    const message = document.getElementById("message");
+    if (message) {
+      message.textContent = this.message;
+    }
+  };
 
   getCurrentBet = (): number => {
     return this.bet;
@@ -166,7 +237,11 @@ displaySidebar = () => {
 
     this.gameState.addCoins(-this.bet);
     this.spinBet = this.bet;
-    this.finalSlots = [this.randomSymbol(), this.randomSymbol(), this.randomSymbol()];
+    this.finalSlots = [
+      this.randomSymbol(),
+      this.randomSymbol(),
+      this.randomSymbol(),
+    ];
     this.reelStopTimes = [now + 900, now + 1500, now + 2200];
     this.lastSymbolChangeTimes = [now, now, now];
     this.spinning = true;
