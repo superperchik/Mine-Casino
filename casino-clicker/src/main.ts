@@ -1,7 +1,6 @@
 import GameState from "./GameState";
 import { Blackjack } from "./MiniGames/Blackjack";
 import { Miner } from "./MiniGames/Miner";
-import type MiniGame from "./MiniGames/MiniGame";
 import Slots from "./MiniGames/Slots";
 import "./styles.css";
 import p5 from "p5";
@@ -35,13 +34,6 @@ const drawCasinoBackground = () => {
 
   canvas.fill(70, 28, 35);
   canvas.rect(0, canvas.height - 80, canvas.width, 80);
-};
-
-const createGameListItem = (game: MiniGame) => {
-  const listItem = document.createElement("li");
-  listItem.innerHTML = game.message;
-  listItem.addEventListener("click", () => (gameState.currentGame = game));
-  return listItem;
 };
 
 const gameState = new GameState();

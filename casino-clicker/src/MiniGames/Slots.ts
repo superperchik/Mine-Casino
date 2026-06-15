@@ -15,6 +15,7 @@ export default class Slots implements MiniGame {
   private reelStopTimes: [number, number, number];
   private lastSymbolChangeTimes: [number, number, number];
   message: string;
+  private sidebarReady: boolean;
   private readonly jackpotMultiplier = 10;
   private readonly pairMultiplier = 1.25;
 
@@ -29,6 +30,7 @@ export default class Slots implements MiniGame {
     this.reelStopTimes = [0, 0, 0];
     this.lastSymbolChangeTimes = [0, 0, 0];
     this.message = "Drei gleiche Symbole zahlen x10.";
+    this.sidebarReady = false;
   }
 
   displayCanvas = (): void => {
@@ -96,20 +98,78 @@ export default class Slots implements MiniGame {
   };
 
   displaySidebar = () => {
-    this.canvas.noStroke();
-    this.canvas.fill(244, 240, 232);
-    this.canvas.textAlign(this.canvas.CENTER, this.canvas.CENTER);
-    this.canvas.textSize(22);
-    this.canvas.text(
-      `Coins: ${Math.floor(this.gameState.coins)}`,
-      this.canvas.width / 2,
-      112,
-    );
+    this.setupSidebar();
+    this.updateSidebar();
+  };
 
-    document.getElementById("slot-spin")!.addEventListener("click", () => {
-      const inputElement = document.getElementById("slot-bet");
-      this.startSpin(Number(inputElement!.textContent));
+  private setupSidebar = (): void => {
+    if (this.sidebarReady) {
+      return;
+    }
+
+    document.getElementById("slot-bet-down")?.addEventListener("click", () => {
+      this.decreaseBet();
+      this.updateSidebar();
     });
+
+    document.getElementById("slot-bet-up")?.addEventListener("click", () => {
+      this.increaseBet();
+      this.updateSidebar();
+    });
+
+    document.getElementById("slot-bet")?.addEventListener("input", (event) => {
+      const input = event.currentTarget as HTMLInputElement;
+      this.setBet(input.valueAsNumber);
+      this.updateSidebar();
+    });
+
+    document.getElementById("slot-spin")?.addEventListener("click", () => {
+      this.message = this.startSpin(this.canvas.millis());
+      this.updateSidebar();
+    });
+
+    this.sidebarReady = true;
+  };
+
+  private updateSidebar = (): void => {
+    const stats = document.getElementById("stats");
+    if (stats) {
+      stats.textContent = `Coins: ${Math.floor(this.gameState.coins)}`;
+    }
+
+    const betInput = document.getElementById("slot-bet") as HTMLInputElement | null;
+    if (betInput) {
+      this.setBet(betInput.valueAsNumber);
+      betInput.max = String(Math.max(0, Math.floor(this.gameState.coins)));
+      betInput.value = String(this.bet);
+      betInput.disabled = this.spinning;
+    }
+
+    const betDown = document.getElementById("slot-bet-down") as HTMLButtonElement | null;
+    if (betDown) {
+      betDown.disabled = this.spinning || this.bet <= 0;
+    }
+
+    const betUp = document.getElementById("slot-bet-up") as HTMLButtonElement | null;
+    if (betUp) {
+      betUp.disabled = this.spinning || this.bet >= Math.floor(this.gameState.coins);
+    }
+
+    const spinButton = document.getElementById("slot-spin") as HTMLButtonElement | null;
+    if (spinButton) {
+      spinButton.disabled = this.spinning || this.gameState.coins < 1 || this.bet < 1;
+    }
+
+    const slotInfo = document.getElementById("slot-info");
+    if (slotInfo) {
+      slotInfo.textContent =
+        `${this.message} Einsatz: ${this.bet} | 2 gleiche: x${this.pairMultiplier} | Jackpot: x${this.jackpotMultiplier}`;
+    }
+
+    const message = document.getElementById("message");
+    if (message) {
+      message.textContent = this.message;
+    }
   };
 
   getCurrentBet = (): number => {
