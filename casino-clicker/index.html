@@ -11,22 +11,60 @@
       <section class="game-shell">
         <div id="canvas-holder" aria-label="Cookie Casino Clicker game"></div>
         <aside class="panel">
-          <h1>Roulette</h1>
           <p id="stats">Coins: 0</p>
 
-          <div id="roulette-view" class="tab-view active">
-            <div class="bet-row">
-              <button id="roul-bet-down" type="button">- 10</button>
-              <span id="roul-bet">Einsatz: 10</span>
-              <button id="roul-bet-up" type="button">+ 10</button>
-            </div>
+          <div class="tabs" id="navbar" role="tablist" aria-label="Game areas">
+            <button id="tab-clicker" class="tab-button active" type="button">
+              Clicker
+            </button>
+            <button id="tab-slots" class="tab-button" type="button">
+              Slots
+            </button>
+            <button id="tab-bj" class="tab-button" type="button">
+              Blackjack
+            </button>
+            <button id="tab-roulette" class="tab-button" type="button">
+              Roulette
+            </button>
+          </div>
+
+          <div id="clicker-view" class="tab-view active">
+            <button id="upgrade-click" type="button">Upgrade Klick</button>
+            <button id="upgrade-auto" type="button">Auto-Baecker</button>
+            <button id="casino-spin" type="button">Casino Spin</button>
+          </div>
+
+          <div id="bj-view" class="tab-view">
+            <button id="bj-bet-down" type="button">- 10</button>
+            <span id="bj-bet">Einsatz: 10</span>
+            <button id="bj-bet-up" type="button">+ 10</button>
+            <button id="bj-deal">Deal</button>
+            <button id="bj-hit">Hit</button>
+            <button id="bj-stand">Stand</button>
+          </div>
+
+          <div id="roulette-view" class="tab-view">
+            <button id="roul-bet-down" type="button">- 10</button>
+            <span id="roul-bet">Einsatz: 10</span>
+            <button id="roul-bet-up" type="button">+ 10</button>
             <button id="roul-red" type="button">Rot</button>
             <button id="roul-black" type="button">Schwarz</button>
             <button id="roul-green" type="button">Gruen</button>
             <button id="roul-spin" type="button">Drehen</button>
           </div>
 
-          <p id="message">Farbe waehlen, Einsatz festlegen und drehen.</p>
+          <p id="message">Lege deinen Einsatz fest und druecke Deal.</p>
+
+          <div id="slots-view" class="tab-view">
+            <label for="slot-bet">Einsatz</label>
+            <div class="bet-controls">
+              <button id="slot-bet-down" type="button">-</button>
+              <input id="slot-bet" type="number" min="0" value="1" />
+              <button id="slot-bet-up" type="button">+</button>
+            </div>
+            <button id="slot-spin">Slots starten</button>
+            <p id="slot-info">Drei gleiche Symbole zahlen x10.</p>
+          </div>
         </aside>
       </section>
     </main>
