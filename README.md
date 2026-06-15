@@ -13,19 +13,10 @@ Wir bauen einen Cookie-Clicker mit kleinen Casino-Elementen:
 
 ## Starten
 
-Option 1: `index.html` direkt im Browser oeffnen.
-
-Option 2: mit einem lokalen Server starten:
-
-```bash
-python -m http.server 8000
-```
-
-Dann im Browser oeffnen:
-
-```text
-http://localhost:8000
-```
+1. terminal in ./casion-clicker öffnen
+2. `npm install` -> Installiert P5.js
+3. `npm run dev` -> startet Vite WebServer
+4. URL besuchen und spielen!
 
 ## Projektstruktur
 
