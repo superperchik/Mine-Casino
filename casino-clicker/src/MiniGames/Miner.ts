@@ -12,7 +12,7 @@ type Ore = {
   img: p5.Image;
 };
 
-type Pickaxe = {
+export type Pickaxe = {
   name: string;
   multiplier: number;
   cost: number;
@@ -42,6 +42,13 @@ const PARTICLE_GRAVITY = 700;
 const PARTICLE_LIFE = 0.7;
 const PARTICLES_PER_CLICK = 8;
 
+export type MinerSave = {
+  currentPickaxe: string;
+  nextPickaxe: string;
+  autoMiners: number;
+  autoCost: number;
+};
+
 export class Miner implements MiniGame {
   gameState: GameState;
   canvas: p5;
@@ -52,7 +59,6 @@ export class Miner implements MiniGame {
   autoUpgradeCost: number;
   autoMiners: number;
   lastAutoTick: number;
-  autoCoinsPerSecond: number;
 
   ores: Map<string, Ore>;
   currentOre!: Ore;
@@ -80,10 +86,9 @@ export class Miner implements MiniGame {
     this.sidebarButton = relatedButton;
 
     this.message = t("minerTitle");
-    this.autoUpgradeCost = 5;
+    this.autoUpgradeCost = this.gameState.minerSave.autoCost;
     this.lastAutoTick = 0;
-    this.autoCoinsPerSecond = 0;
-    this.autoMiners = 0;
+    this.autoMiners = this.gameState.minerSave.autoMiners;
 
     this.pickaxes = new Map();
     this.createPickaxes();
@@ -142,8 +147,10 @@ export class Miner implements MiniGame {
       cursorFrames: await this.makeCursorFrames(diamondPath),
     });
 
-    this.currentPickaxe = this.pickaxes.get("stone")!;
-    this.nextPickaxe = this.pickaxes.get("iron")!;
+    this.currentPickaxe = this.pickaxes.get(
+      this.gameState.minerSave.currentPickaxe,
+    )!;
+    this.nextPickaxe = this.pickaxes.get(this.gameState.minerSave.nextPickaxe)!;
     this.pickaxesLoaded = true;
   };
 
@@ -324,6 +331,15 @@ export class Miner implements MiniGame {
     return off.toDataURL("image/png");
   };
 
+  saveState = (): void => {
+    this.gameState.minerSave = {
+      autoMiners: this.autoMiners,
+      currentPickaxe: this.currentPickaxe.name.toLowerCase(),
+      nextPickaxe: this.nextPickaxe.name.toLowerCase(),
+      autoCost: this.autoUpgradeCost,
+    };
+  };
+
   buyNextPickaxe = () => {
     if (this.gameState.chips >= this.nextPickaxe.cost) {
       this.gameState.addCoins(-this.nextPickaxe.cost);
@@ -341,6 +357,7 @@ export class Miner implements MiniGame {
         default:
           break;
       }
+      this.saveState();
     } else {
       this.message = t("minerNotEnough");
     }
@@ -356,6 +373,8 @@ export class Miner implements MiniGame {
     this.autoUpgradeCost = Math.ceil(this.autoUpgradeCost * 1.8);
     this.autoMiners++;
     this.message = t("minerAutoAdded");
+
+    this.saveState();
   };
 
   drawOre = () => {

@@ -1,3 +1,4 @@
+import type { MinerSave } from "./MiniGames/Miner";
 import type MiniGame from "./MiniGames/MiniGame";
 
 export type HighScore = {
@@ -10,6 +11,7 @@ type SavedGameState = {
   chips: number;
   playerName: string;
   highScores: HighScore[];
+  minerSave: MinerSave;
 };
 
 export default class GameState {
@@ -18,7 +20,9 @@ export default class GameState {
   highScores: HighScore[];
   canvasHeight: number;
   canvasWidth: number;
+  minerSave: MinerSave;
   currentGame?: MiniGame;
+
   private readonly storageKey = "mineCasinoProgress";
 
   constructor() {
@@ -27,6 +31,15 @@ export default class GameState {
     this.chips = savedState?.chips ?? 0;
     this.playerName = savedState?.playerName ?? "Player";
     this.highScores = savedState?.highScores ?? [];
+    this.minerSave = savedState?.minerSave ?? {
+      autoMiners: 0,
+      currentPickaxe: "stone",
+      nextPickaxe: "iron",
+      autoCost: 5,
+    };
+
+    console.log(this.minerSave);
+
     this.canvasHeight = 520;
     this.canvasWidth = 720;
   }
@@ -84,6 +97,7 @@ export default class GameState {
       chips: this.chips,
       playerName: this.playerName,
       highScores: this.highScores,
+      minerSave: this.minerSave,
     };
 
     window.localStorage.setItem(this.storageKey, JSON.stringify(state));
