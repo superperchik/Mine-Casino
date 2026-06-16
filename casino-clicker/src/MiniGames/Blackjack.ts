@@ -108,6 +108,18 @@ export class Blackjack implements MiniGame {
     this.bet = next;
   };
 
+  setBet = (value: number): void => {
+    const safeValue = Number.isFinite(value) ? Math.floor(value) : 10;
+    const maxBet = Math.floor(this.gameState.chips);
+
+    if (maxBet < 10) {
+      this.bet = 0;
+      return;
+    }
+
+    this.bet = Math.min(Math.max(10, safeValue), maxBet);
+  };
+
   deal = () => {
     if (this.phase !== "betting") return;
     if (this.gameState.chips < this.bet) {
@@ -267,12 +279,19 @@ export class Blackjack implements MiniGame {
 
   // ---- HTML-Sidebar --------------------------------------------------------
   setupUi = () => {
-    document
-      .getElementById("bj-bet-down")!
-      .addEventListener("click", () => this.changeBet(-10));
-    document
-      .getElementById("bj-bet-up")!
-      .addEventListener("click", () => this.changeBet(10));
+    document.getElementById("bj-bet-down")?.addEventListener("click", () => {
+      this.changeBet(-10);
+    });
+
+    document.getElementById("bj-bet-up")?.addEventListener("click", () => {
+      this.changeBet(10);
+    });
+
+    document.getElementById("bj-bet")?.addEventListener("input", (event) => {
+      const input = event.currentTarget as HTMLInputElement;
+      this.setBet(input.valueAsNumber);
+    });
+
     document.getElementById("bj-deal")!.addEventListener("click", this.deal);
     document.getElementById("bj-hit")!.addEventListener("click", this.hit);
     // Der Stand-Button wird in der "done"-Phase zum "Neue Runde"-Button.
@@ -286,7 +305,13 @@ export class Blackjack implements MiniGame {
     document.getElementById("stats")!.textContent = t("statsCoins", {
       coins: Math.floor(this.gameState.chips),
     });
-    document.getElementById("bj-bet")!.textContent = `${t("bet")}: ${this.bet}`;
+    const betInput = document.getElementById(
+      "bj-bet",
+    ) as HTMLInputElement | null;
+    if (betInput) {
+      betInput.max = String(Math.max(0, Math.floor(this.gameState.chips)));
+      betInput.value = String(this.bet);
+    }
     document.getElementById("message")!.textContent = this.message;
 
     const deal = document.getElementById("bj-deal") as HTMLButtonElement;

@@ -5,7 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Mine Casino</title>
     <link rel="stylesheet" href="src/styles.css" />
-    <link rel="icon" type="image/x-icon" href="/images/ores/diamond/diamond.png">
+    <link
+      rel="icon"
+      type="image/x-icon"
+      href="/images/ores/diamond/diamond.png"
+    />
   </head>
   <body>
     <main>
@@ -51,18 +55,27 @@
           </div>
 
           <div id="bj-view" class="tab-view">
-            <button id="bj-bet-down" type="button">- 10</button>
-            <span id="bj-bet">Bet: 10</span>
-            <button id="bj-bet-up" type="button">+ 10</button>
+            <label for="bj-bet" id="bj-bet-label">Bet</label>
+            <div class="bet-controls">
+              <button id="bj-bet-down" type="button">-10</button>
+              <input id="bj-bet" type="number" min="10" value="10" />
+              <button id="bj-bet-up" type="button">+10</button>
+            </div>
             <button id="bj-deal">Deal</button>
             <button id="bj-hit">Hit</button>
             <button id="bj-stand">Stand</button>
           </div>
 
           <div id="roulette-view" class="tab-view">
-            <button id="roul-bet-down" type="button">- 10</button>
+            <label for="roul-bet" id="roul-bet-label">Bet</label>
+            <div class="bet-controls">
+              <button id="roul-bet-down" type="button">-10</button>
+              <input id="roul-bet" type="number" min="10" value="10" />
+              <button id="roul-bet-up" type="button">+10</button>
+            </div>
+            <!-- <button id="roul-bet-down" type="button">- 10</button>
             <span id="roul-bet">Bet: 10</span>
-            <button id="roul-bet-up" type="button">+ 10</button>
+            <button id="roul-bet-up" type="button">+ 10</button> -->
             <button id="roul-red" type="button">Red</button>
             <button id="roul-black" type="button">Black</button>
             <button id="roul-green" type="button">Green</button>

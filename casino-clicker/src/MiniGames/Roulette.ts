@@ -277,8 +277,13 @@ export default class Roulette implements MiniGame {
     document.getElementById("stats")!.textContent = t("statsCoins", {
       coins: Math.floor(this.gameState.chips),
     });
-    document.getElementById("roul-bet")!.textContent =
-      `${t("bet")}: ${this.bet}`;
+    const betInput = document.getElementById(
+      "roul-bet",
+    ) as HTMLInputElement | null;
+    if (betInput) {
+      betInput.max = String(Math.max(0, Math.floor(this.gameState.chips)));
+      betInput.value = String(this.bet);
+    }
     document.getElementById("message")!.textContent = this.message;
 
     const betDown = document.getElementById(
