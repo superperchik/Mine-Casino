@@ -355,6 +355,7 @@ export class Miner implements MiniGame {
           this.nextPickaxe = this.pickaxes.get("diamond")!;
           break;
         default:
+          this.message = "Already Maxed!";
           break;
       }
       this.saveState();

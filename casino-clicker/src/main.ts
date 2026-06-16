@@ -10,7 +10,10 @@ import p5 from "p5";
 import type MiniGame from "./MiniGames/MiniGame";
 
 const setGame = (game: MiniGame) => {
-  if (game.sidebarButton instanceof HTMLButtonElement && game.sidebarButton.disabled) {
+  if (
+    game.sidebarButton instanceof HTMLButtonElement &&
+    game.sidebarButton.disabled
+  ) {
     return;
   }
 
@@ -129,8 +132,14 @@ document.getElementById("save-player-name")?.addEventListener("click", () => {
 
 document.getElementById("submit-score")?.addEventListener("click", () => {
   gameState.submitHighScore();
-  minerGame.message = t("scoreSaved");
+  gameState.currentGame!.message = t("scoreSaved");
   updateGlobalUi();
+});
+
+document.getElementById("reset-game")?.addEventListener("click", () => {
+  gameState.resetLocalSave();
+  gameState.currentGame!.message = t("gameReset");
+  window.location.reload();
 });
 
 const updateGlobalUi = (): void => {

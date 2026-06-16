@@ -38,8 +38,6 @@ export default class GameState {
       autoCost: 5,
     };
 
-    console.log(this.minerSave);
-
     this.canvasHeight = 520;
     this.canvasWidth = 720;
   }
@@ -101,5 +99,13 @@ export default class GameState {
     };
 
     window.localStorage.setItem(this.storageKey, JSON.stringify(state));
+  };
+
+  resetLocalSave = (): void => {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    window.localStorage.clear();
   };
 }

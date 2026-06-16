@@ -80,4 +80,5 @@ export const texts = {
   fortuneReward: "Wheel reward: +{amount} Coins.",
   fortuneSpin: "Spin wheel",
   fortuneNewRound: "New round",
+  gameReset: "Game state has been reset!",
 };

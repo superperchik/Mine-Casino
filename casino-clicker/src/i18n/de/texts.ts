@@ -41,7 +41,8 @@ export const texts = {
   slotsJackpot: "Jackpot! Drei gleiche Symbole. Gewinn: {amount} Coins.",
   slotsPair: "Zwei gleiche Symbole! Gewinn: {amount} Coins.",
   slotsLose: "Leider verloren. Einsatz: {amount} Coins.",
-  slotsInfo: "{message} Einsatz: {bet} | 2 gleiche: x{pair} | Jackpot: x{jackpot}",
+  slotsInfo:
+    "{message} Einsatz: {bet} | 2 gleiche: x{pair} | Jackpot: x{jackpot}",
   bet: "Einsatz",
   blackjackStart: "Lege deinen Einsatz fest und druecke Deal.",
   blackjackNoCoins: "Nicht genug Coins fuer diesen Einsatz.",
@@ -80,4 +81,5 @@ export const texts = {
   fortuneReward: "Rad-Gewinn: +{amount} Coins.",
   fortuneSpin: "Rad drehen",
   fortuneNewRound: "Neue Runde",
+  gameReset: "Spielstand wurde zurueckgesetzt!",
 };
