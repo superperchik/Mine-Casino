@@ -24,24 +24,22 @@ const CURSOR_REST_DEG = -90;
 const SWING_FRAME_COUNT = 7;
 const SWING_DURATION_MS = 180;
 
-// Kurzer "Hochhuepfer" des Blocks beim Klick.
 const BOUNCE_DURATION_MS = 180;
-const BOUNCE_HEIGHT = 16; // px nach oben
+const BOUNCE_HEIGHT = 16;
 
-// Bruchstueck-Partikel beim Klick (Minecraft-Stil).
 type Particle = {
   x: number;
   y: number;
-  vx: number; // Geschwindigkeit in px/s
+  vx: number;
   vy: number;
   size: number;
-  life: number; // verbleibende Lebensdauer in Sekunden
+  life: number;
   maxLife: number;
   color: [number, number, number];
 };
 
-const PARTICLE_GRAVITY = 700; // px/s^2 (zieht nach unten)
-const PARTICLE_LIFE = 0.7; // Sekunden
+const PARTICLE_GRAVITY = 700;
+const PARTICLE_LIFE = 0.7;
 const PARTICLES_PER_CLICK = 8;
 
 export class Miner implements MiniGame {
@@ -98,7 +96,7 @@ export class Miner implements MiniGame {
     this.oresLoaded = false;
     this.uiReady = false;
     this.swinging = false;
-    this.swingStart = -1000; // weit in der Vergangenheit -> kein Huepfer beim Start
+    this.swingStart = -1000;
     this.particles = [];
     this.clickSounds = [
       new Audio("/audio/dig/Stone_hit1.ogg"),
@@ -218,7 +216,6 @@ export class Miner implements MiniGame {
     }
   };
 
-  // Spawnt ein paar Bruchstueck-Partikel rund um die Blockmitte.
   spawnParticles = (): void => {
     const cx = this.gameState.canvasWidth / 2;
     const cy = this.gameState.canvasHeight / 2;
@@ -228,7 +225,7 @@ export class Miner implements MiniGame {
         x: cx + (Math.random() - 0.5) * 120,
         y: cy + (Math.random() - 0.5) * 120,
         vx: (Math.random() - 0.5) * 160,
-        vy: -Math.random() * 120 - 20, // leichter Pop nach oben, dann faellt es
+        vy: -Math.random() * 120 - 20,
         size: 3 + Math.random() * 3,
         life: PARTICLE_LIFE,
         maxLife: PARTICLE_LIFE,
@@ -237,21 +234,19 @@ export class Miner implements MiniGame {
     }
   };
 
-  // Zieht eine zufaellige, moeglichst undurchsichtige Farbe aus dem Erz-Bild.
   sampleOreColor = (): [number, number, number] => {
     const img = this.currentOre.img;
     for (let attempt = 0; attempt < 6; attempt++) {
       const px = Math.floor(Math.random() * img.width);
       const py = Math.floor(Math.random() * img.height);
-      const c = img.get(px, py) as number[]; // [r, g, b, a]
+      const c = img.get(px, py) as number[];
       if (c[3] > 128) return [c[0], c[1], c[2]];
     }
-    return [120, 120, 120]; // Fallback: Stein-Grau
+    return [120, 120, 120];
   };
 
-  // Bewegt, altert und zeichnet alle Partikel (frame-ratenunabhaengig).
   updateParticles = (): void => {
-    const dt = this.canvas.deltaTime / 1000; // Sekunden seit letztem Frame
+    const dt = this.canvas.deltaTime / 1000;
     this.canvas.noStroke();
 
     for (let i = this.particles.length - 1; i >= 0; i--) {
@@ -266,7 +261,7 @@ export class Miner implements MiniGame {
         continue;
       }
 
-      const alpha = 255 * (p.life / p.maxLife); // gegen Ende ausblenden
+      const alpha = 255 * (p.life / p.maxLife);
       this.canvas.fill(p.color[0], p.color[1], p.color[2], alpha);
       this.canvas.rect(p.x, p.y, p.size, p.size);
     }
@@ -370,7 +365,6 @@ export class Miner implements MiniGame {
   };
 
   drawOre = () => {
-    // Kurzer Hochhuepfer beim Klick: Sinus-Bogen, Spitze bei progress 0.5.
     const elapsed = this.canvas.millis() - this.swingStart;
     const progress = Math.min(elapsed / BOUNCE_DURATION_MS, 1);
     const yOffset = -Math.sin(progress * Math.PI) * BOUNCE_HEIGHT;
@@ -388,10 +382,10 @@ export class Miner implements MiniGame {
     const distanceToOre = this.canvas.dist(
       this.canvas.mouseX,
       this.canvas.mouseY,
-      this.gameState.canvasWidth / 2 - 100,
-      this.gameState.canvasHeight / 2 - 100,
+      this.gameState.canvasWidth / 2,
+      this.gameState.canvasHeight / 2,
     );
-    return distanceToOre <= 200;
+    return distanceToOre <= 100;
   };
 
   orePressed = () => {
