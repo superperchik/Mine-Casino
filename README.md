@@ -145,6 +145,30 @@ git push -u origin feature/my-topic
 Before merging, update your branch with `main` and resolve any conflicts
 locally, then open a merge request in GitLab targeting `main`.
 
+## Contribution
+
+Lines of code per author (merge commits and the generated `package-lock.json`
+excluded):
+
+| Added | Removed | Net  | Author                            |
+|-------|---------|------|-----------------------------------|
+| 1743  | 119     | 1624 | ivan.poddubnyi@edu.fh-joanneum.at |
+| 1416  | 1010    | 406  | stefan.sudy@edu.fh-joanneum.at    |
+| 1029  | 148     | 881  | kilian.neumann@edu.fh-joanneum.at |
+
+### Net Summary
+* Ivan: **56%**
+* Kilian: **30%**
+* Stefan: **14%**
+
+Generated with:
+
+```bash
+git log --no-merges --numstat --pretty=format:'@%ae' -- . ':(exclude)**/package-lock.json' \
+| awk '/^@/{a=substr($0,2);next} NF==3&&$1!="-"{add[a]+=$1;del[a]+=$2} END{for(x in add)printf "%-40s +%d -%d\n",x,add[x],del[x]}'
+```
+
+
 ## Team allocation
 
 See [docs/work-plan.md](docs/work-plan.md).
