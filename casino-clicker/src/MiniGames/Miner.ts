@@ -142,7 +142,7 @@ export class Miner implements MiniGame {
     });
     this.pickaxes.set("diamond", {
       name: "Diamond",
-      multiplier: 5,
+      multiplier: 10,
       cost: 1000000,
       img: await this.canvas.loadImage(diamondPath),
       cursorFrames: await this.makeCursorFrames(diamondPath),
