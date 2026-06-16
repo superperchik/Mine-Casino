@@ -57,7 +57,6 @@ export class Miner implements MiniGame {
   ores: Map<string, Ore>;
   currentOre!: Ore;
   oresLoaded: boolean;
-  uiReady: boolean;
   clickSounds: HTMLAudioElement[];
   levelUpSound: HTMLAudioElement;
 
@@ -94,7 +93,6 @@ export class Miner implements MiniGame {
 
     this.pickaxesLoaded = false;
     this.oresLoaded = false;
-    this.uiReady = false;
     this.swinging = false;
     this.swingStart = -1000;
     this.particles = [];
@@ -104,6 +102,8 @@ export class Miner implements MiniGame {
       new Audio("/audio/dig/Stone_hit3.ogg"),
     ];
     this.levelUpSound = new Audio("/audio/levelup.mp3");
+
+    this.initSidebar();
   }
 
   createPickaxes = async () => {
@@ -292,7 +292,8 @@ export class Miner implements MiniGame {
   makeCursorFrames = async (path: string): Promise<string[]> => {
     const frames: string[] = [];
     for (let i = 0; i < SWING_FRAME_COUNT; i++) {
-      const deg = CURSOR_REST_DEG + -CURSOR_REST_DEG * (i / (SWING_FRAME_COUNT - 1));
+      const deg =
+        CURSOR_REST_DEG + -CURSOR_REST_DEG * (i / (SWING_FRAME_COUNT - 1));
       frames.push(await this.makeRotatedCursor(path, deg));
     }
     return frames;
@@ -321,13 +322,6 @@ export class Miner implements MiniGame {
     ctx.drawImage(img, -size / 2, -size / 2, size, size);
 
     return off.toDataURL("image/png");
-  };
-
-  displaySidebar = (): void => {
-    if (this.pickaxesLoaded && this.oresLoaded) {
-      this.setupUi();
-      this.updateUi();
-    }
   };
 
   buyNextPickaxe = () => {
@@ -406,10 +400,7 @@ export class Miner implements MiniGame {
     }
   };
 
-  setupUi = () => {
-    if (this.uiReady) return;
-    this.uiReady = true;
-
+  initSidebar = () => {
     document
       .getElementById("upgrade-click")!
       .addEventListener("click", this.buyNextPickaxe);
@@ -419,19 +410,20 @@ export class Miner implements MiniGame {
   };
 
   updateUi = () => {
-    document.getElementById("stats")!.textContent =
-      t("minerStats", {
-        coins: Math.floor(this.gameState.chips),
-        block: this.currentOre.name,
-        rarity: t(this.currentOre.rarityKey),
-        click: this.currentOre.value * this.currentPickaxe.multiplier,
-      });
+    document.getElementById("stats")!.textContent = t("minerStats", {
+      coins: Math.floor(this.gameState.chips),
+      block: this.currentOre.name,
+      rarity: t(this.currentOre.rarityKey),
+      click: this.currentOre.value * this.currentPickaxe.multiplier,
+    });
 
-    document.getElementById("upgrade-click")!.textContent =
-      t("minerUpgrade", { cost: this.nextPickaxe.cost });
+    document.getElementById("upgrade-click")!.textContent = t("minerUpgrade", {
+      cost: this.nextPickaxe.cost,
+    });
 
-    document.getElementById("upgrade-auto")!.textContent =
-      t("minerAuto", { cost: this.autoUpgradeCost });
+    document.getElementById("upgrade-auto")!.textContent = t("minerAuto", {
+      cost: this.autoUpgradeCost,
+    });
 
     document.getElementById("message")!.textContent = this.message;
   };

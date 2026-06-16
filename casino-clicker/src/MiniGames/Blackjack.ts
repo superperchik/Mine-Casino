@@ -29,8 +29,6 @@ export class Blackjack implements MiniGame {
   dealerCards: Card[];
   dealerHidden: boolean; // zweite Dealer-Karte waehrend "playing" verdeckt
 
-  uiReady: boolean; // verhindert, dass Listener jeden Frame neu angehaengt werden
-
   constructor(
     gameState: GameState,
     canvas: p5,
@@ -48,7 +46,8 @@ export class Blackjack implements MiniGame {
     this.playerCards = [];
     this.dealerCards = [];
     this.dealerHidden = true;
-    this.uiReady = false;
+
+    this.initSidebar();
   }
 
   // ---- p5-Loop: laeuft jeden Frame ----------------------------------------
@@ -57,7 +56,7 @@ export class Blackjack implements MiniGame {
     this.updateUi();
   };
 
-  displaySidebar = (): any => {
+  initSidebar = (): any => {
     this.setupUi();
     this.updateUi();
   };
@@ -264,9 +263,6 @@ export class Blackjack implements MiniGame {
 
   // ---- HTML-Sidebar --------------------------------------------------------
   setupUi = () => {
-    if (this.uiReady) return; // nur einmal anhaengen, nicht jeden Frame
-    this.uiReady = true;
-
     document
       .getElementById("bj-bet-down")!
       .addEventListener("click", () => this.changeBet(-10));
@@ -283,8 +279,9 @@ export class Blackjack implements MiniGame {
   };
 
   updateUi = () => {
-    document.getElementById("stats")!.textContent =
-      t("statsCoins", { coins: Math.floor(this.gameState.chips) });
+    document.getElementById("stats")!.textContent = t("statsCoins", {
+      coins: Math.floor(this.gameState.chips),
+    });
     document.getElementById("bj-bet")!.textContent = `${t("bet")}: ${this.bet}`;
     document.getElementById("message")!.textContent = this.message;
 
@@ -302,6 +299,8 @@ export class Blackjack implements MiniGame {
 
     stand.disabled = this.phase === "betting";
     stand.textContent =
-      this.phase === "done" ? t("blackjackNewRoundButton") : t("blackjackStand");
+      this.phase === "done"
+        ? t("blackjackNewRoundButton")
+        : t("blackjackStand");
   };
 }

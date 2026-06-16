@@ -50,8 +50,6 @@ export default class Roulette implements MiniGame {
   spinDuration: number;
   resultColor: Color | null;
 
-  uiReady: boolean;
-
   constructor(
     gameState: GameState,
     canvas: p5,
@@ -75,16 +73,12 @@ export default class Roulette implements MiniGame {
     this.spinDuration = 3500;
     this.resultColor = null;
 
-    this.uiReady = false;
+    this.initSidebar();
   }
 
   displayCanvas = (): void => {
     this.update(this.canvas.millis());
     this.drawTable();
-  };
-
-  displaySidebar = (): void => {
-    this.setupUi();
     this.updateUi();
   };
 
@@ -259,10 +253,7 @@ export default class Roulette implements MiniGame {
     return t("rouletteGreen");
   };
 
-  setupUi = (): void => {
-    if (this.uiReady) return; // nur einmal anhaengen
-    this.uiReady = true;
-
+  initSidebar = (): void => {
     document
       .getElementById("roul-bet-down")!
       .addEventListener("click", () => this.changeBet(-10));
@@ -285,9 +276,11 @@ export default class Roulette implements MiniGame {
   };
 
   updateUi = (): void => {
-    document.getElementById("stats")!.textContent =
-      t("statsCoins", { coins: Math.floor(this.gameState.chips) });
-    document.getElementById("roul-bet")!.textContent = `${t("bet")}: ${this.bet}`;
+    document.getElementById("stats")!.textContent = t("statsCoins", {
+      coins: Math.floor(this.gameState.chips),
+    });
+    document.getElementById("roul-bet")!.textContent =
+      `${t("bet")}: ${this.bet}`;
     document.getElementById("message")!.textContent = this.message;
 
     const betDown = document.getElementById(

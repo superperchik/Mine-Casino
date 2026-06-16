@@ -22,7 +22,6 @@ export default class FortuneWheel implements MiniGame {
   private spinStart: number;
   private spinDuration: number;
   private resultReward: number;
-  private uiReady: boolean;
   private readonly spinCost = 100000;
 
   constructor(
@@ -43,33 +42,27 @@ export default class FortuneWheel implements MiniGame {
     this.spinStart = 0;
     this.spinDuration = 3600;
     this.resultReward = 0;
-    this.uiReady = false;
+
+    this.initSidebar();
   }
 
   displayCanvas = (): void => {
     this.update(this.canvas.millis());
     this.drawWheel();
-  };
-
-  displaySidebar = (): void => {
-    this.setupUi();
     this.updateUi();
   };
 
-  private setupUi = (): void => {
-    if (this.uiReady) return;
-    this.uiReady = true;
-
+  initSidebar = (): void => {
     document.getElementById("fortune-spin")?.addEventListener("click", () => {
       if (this.phase === "done") this.newRound();
       else this.spin();
-      this.updateUi();
     });
   };
 
   private updateUi = (): void => {
-    document.getElementById("stats")!.textContent =
-      t("statsCoins", { coins: Math.floor(this.gameState.chips) });
+    document.getElementById("stats")!.textContent = t("statsCoins", {
+      coins: Math.floor(this.gameState.chips),
+    });
     document.getElementById("message")!.textContent = this.message;
 
     const info = document.getElementById("fortune-info");
@@ -77,7 +70,9 @@ export default class FortuneWheel implements MiniGame {
       info.textContent = this.message;
     }
 
-    const spinButton = document.getElementById("fortune-spin") as HTMLButtonElement | null;
+    const spinButton = document.getElementById(
+      "fortune-spin",
+    ) as HTMLButtonElement | null;
     if (spinButton) {
       spinButton.disabled =
         this.phase === "spinning" || this.gameState.chips < this.spinCost;
@@ -164,7 +159,14 @@ export default class FortuneWheel implements MiniGame {
 
     this.canvas.noStroke();
     this.canvas.fill(245, 196, 81);
-    this.canvas.triangle(centerX - 14, centerY - radius - 26, centerX + 14, centerY - radius - 26, centerX, centerY - radius + 6);
+    this.canvas.triangle(
+      centerX - 14,
+      centerY - radius - 26,
+      centerX + 14,
+      centerY - radius - 26,
+      centerX,
+      centerY - radius + 6,
+    );
 
     this.canvas.fill(244, 240, 232);
     this.canvas.textAlign(this.canvas.CENTER, this.canvas.CENTER);

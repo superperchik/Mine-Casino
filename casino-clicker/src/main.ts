@@ -44,7 +44,7 @@ const runGame = (p: p5): void => {
       updateGlobalUi();
       updateUnlocks();
       gameState.currentGame.displayCanvas();
-      gameState.currentGame.displaySidebar();
+      // gameState.currentGame.initSidebar();
     }
   };
 };
@@ -113,7 +113,7 @@ document
   ?.addEventListener("click", () => setGame(fortuneGame));
 
 gameState.currentGame = minerGame;
-gameState.currentGame.displaySidebar();
+gameState.currentGame.initSidebar();
 
 const playerNameInput = document.getElementById(
   "player-name",
@@ -218,6 +218,6 @@ if (languageSelect) {
   languageSelect.addEventListener("change", () => {
     setLanguage(languageSelect.value as Language);
     updateGlobalUi();
-    gameState.currentGame?.displaySidebar();
+    gameState.currentGame?.initSidebar();
   });
 }
