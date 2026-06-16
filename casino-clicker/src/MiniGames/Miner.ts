@@ -24,6 +24,10 @@ const CURSOR_REST_DEG = -90;
 const SWING_FRAME_COUNT = 7;
 const SWING_DURATION_MS = 180;
 
+// Kurzer "Hochhuepfer" des Blocks beim Klick.
+const BOUNCE_DURATION_MS = 180;
+const BOUNCE_HEIGHT = 16; // px nach oben
+
 // Bruchstueck-Partikel beim Klick (Minecraft-Stil).
 type Particle = {
   x: number;
@@ -94,7 +98,7 @@ export class Miner implements MiniGame {
     this.oresLoaded = false;
     this.uiReady = false;
     this.swinging = false;
-    this.swingStart = 0;
+    this.swingStart = -1000; // weit in der Vergangenheit -> kein Huepfer beim Start
     this.particles = [];
     this.clickSounds = [
       new Audio("/audio/dig/Stone_hit1.ogg"),
@@ -366,10 +370,15 @@ export class Miner implements MiniGame {
   };
 
   drawOre = () => {
+    // Kurzer Hochhuepfer beim Klick: Sinus-Bogen, Spitze bei progress 0.5.
+    const elapsed = this.canvas.millis() - this.swingStart;
+    const progress = Math.min(elapsed / BOUNCE_DURATION_MS, 1);
+    const yOffset = -Math.sin(progress * Math.PI) * BOUNCE_HEIGHT;
+
     this.canvas.image(
       this.currentOre.img,
       this.gameState.canvasWidth / 2 - 100,
-      this.gameState.canvasHeight / 2 - 100,
+      this.gameState.canvasHeight / 2 - 100 + yOffset,
       200,
       200,
     );
