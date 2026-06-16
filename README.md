@@ -1,5 +1,7 @@
 # Bootcamp Team F – Mine Casino
 
+![Game Preview Image](preview.png "Mine Casino")
+
 ## Introduction
 
 Mine Casino is a browser game built with [p5.js](https://p5js.org/) and TypeScript.
