@@ -1,4 +1,6 @@
 # Bootcamp Team F – Mine Casino
+![Mine Casino](logo.png "Mine Casino Logo")
+
 [Play!](https://bootcamp25-team-f.pages.dev/)
 
 ![Game Preview Image](preview.png "Mine Casino")
