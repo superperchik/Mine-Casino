@@ -134,11 +134,15 @@ export class Blackjack implements MiniGame {
 
     this.playerCards.push(this.drawCard());
 
-    if (this.handValue(this.playerCards) > 21) {
+    const value = this.handValue(this.playerCards);
+
+    if (value > 21) {
       this.dealerHidden = false;
       this.phase = "done";
       this.message = t("blackjackBust");
       playSound("lose");
+    } else if (value === 21) {
+      this.stand();
     }
   };
 
