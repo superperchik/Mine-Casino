@@ -255,7 +255,24 @@ export default class Roulette implements MiniGame {
     return t("rouletteGreen");
   };
 
+  setBet = (value: number): void => {
+    const safeValue = Number.isFinite(value) ? Math.floor(value) : 10;
+    const maxBet = Math.floor(this.gameState.chips);
+
+    if (maxBet < 10) {
+      this.bet = 0;
+      return;
+    }
+
+    this.bet = Math.min(Math.max(10, safeValue), maxBet);
+  };
+
   initSidebar = (): void => {
+    document.getElementById("roul-bet")?.addEventListener("input", (event) => {
+      const input = event.currentTarget as HTMLInputElement;
+      this.setBet(input.valueAsNumber);
+    });
+
     document
       .getElementById("roul-bet-down")!
       .addEventListener("click", () => this.changeBet(-10));
