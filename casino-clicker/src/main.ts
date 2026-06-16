@@ -36,6 +36,8 @@ const runGame = (p: p5): void => {
       gameState.canvasHeight,
     );
     drawCanvas.parent("canvas-holder");
+
+    p.noSmooth();
   };
 
   p.draw = () => {
