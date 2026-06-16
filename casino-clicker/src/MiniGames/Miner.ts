@@ -200,17 +200,19 @@ export class Miner implements MiniGame {
   };
 
   runUpdate = (): void => {
-    if (this.canvas.millis() - this.lastAutoTick >= 1000) {
-      this.updateCurrentOre();
-      this.gameState.addCoins(
-        this.autoMiners *
-          this.currentPickaxe.multiplier *
-          this.currentOre.value,
-      );
-      this.lastAutoTick = this.canvas.millis();
-    }
+    if (this.pickaxesLoaded && this.oresLoaded) {
+      if (this.canvas.millis() - this.lastAutoTick >= 1000) {
+        this.updateCurrentOre();
+        this.gameState.addCoins(
+          this.autoMiners *
+            this.currentPickaxe.multiplier *
+            this.currentOre.value,
+        );
+        this.lastAutoTick = this.canvas.millis();
+      }
 
-    this.canvas.mousePressed = this.orePressed;
+      this.canvas.mousePressed = this.orePressed;
+    }
   };
 
   displayCanvas = (): void => {
