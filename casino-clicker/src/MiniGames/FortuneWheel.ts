@@ -49,18 +49,13 @@ export default class FortuneWheel implements MiniGame {
   displayCanvas = (): void => {
     this.update(this.canvas.millis());
     this.drawWheel();
-  };
-
-  initSidebar = (): void => {
-    this.setupUi();
     this.updateUi();
   };
 
-  private setupUi = (): void => {
+  initSidebar = (): void => {
     document.getElementById("fortune-spin")?.addEventListener("click", () => {
       if (this.phase === "done") this.newRound();
       else this.spin();
-      this.updateUi();
     });
   };
 
