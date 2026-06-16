@@ -1,5 +1,5 @@
 # Bootcamp Team F – Mine Casino
-[text](https://bootcamp25-team-f.pages.dev/)
+[Play!](https://bootcamp25-team-f.pages.dev/)
 
 ![Game Preview Image](preview.png "Mine Casino")
 
