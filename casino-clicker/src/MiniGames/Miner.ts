@@ -17,7 +17,30 @@ type Pickaxe = {
   multiplier: number;
   cost: number;
   img: p5.Image;
+  cursorFrames: string[];
 };
+
+const CURSOR_REST_DEG = -90;
+const SWING_FRAME_COUNT = 7;
+const SWING_DURATION_MS = 180;
+
+const BOUNCE_DURATION_MS = 180;
+const BOUNCE_HEIGHT = 16;
+
+type Particle = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  life: number;
+  maxLife: number;
+  color: [number, number, number];
+};
+
+const PARTICLE_GRAVITY = 700;
+const PARTICLE_LIFE = 0.7;
+const PARTICLES_PER_CLICK = 8;
 
 export class Miner implements MiniGame {
   gameState: GameState;
@@ -41,6 +64,9 @@ export class Miner implements MiniGame {
   currentPickaxe!: Pickaxe;
   nextPickaxe!: Pickaxe;
   pickaxesLoaded: boolean;
+  swinging: boolean;
+  swingStart: number;
+  particles: Particle[];
 
   constructor(
     gameState: GameState,
@@ -67,6 +93,9 @@ export class Miner implements MiniGame {
 
     this.pickaxesLoaded = false;
     this.oresLoaded = false;
+    this.swinging = false;
+    this.swingStart = -1000;
+    this.particles = [];
     this.clickSounds = [
       new Audio("/audio/dig/Stone_hit1.ogg"),
       new Audio("/audio/dig/Stone_hit2.ogg"),
@@ -79,30 +108,38 @@ export class Miner implements MiniGame {
 
   createPickaxes = async () => {
     const pickaxeBasePath = "/images/pickaxes/";
+    const stonePath = pickaxeBasePath + "stone_pickaxe.png";
+    const ironPath = pickaxeBasePath + "iron_pickaxe.png";
+    const goldPath = pickaxeBasePath + "golden_pickaxe.png";
+    const diamondPath = pickaxeBasePath + "diamond_pickaxe.png";
 
     this.pickaxes.set("stone", {
       name: "Stone",
       multiplier: 1,
       cost: 0,
-      img: await this.canvas.loadImage(pickaxeBasePath + "stone_pickaxe.png"),
+      img: await this.canvas.loadImage(stonePath),
+      cursorFrames: await this.makeCursorFrames(stonePath),
     });
     this.pickaxes.set("iron", {
       name: "Iron",
       multiplier: 2,
       cost: 100,
-      img: await this.canvas.loadImage(pickaxeBasePath + "iron_pickaxe.png"),
+      img: await this.canvas.loadImage(ironPath),
+      cursorFrames: await this.makeCursorFrames(ironPath),
     });
     this.pickaxes.set("gold", {
       name: "Gold",
       multiplier: 5,
       cost: 10000,
-      img: await this.canvas.loadImage(pickaxeBasePath + "golden_pickaxe.png"),
+      img: await this.canvas.loadImage(goldPath),
+      cursorFrames: await this.makeCursorFrames(goldPath),
     });
     this.pickaxes.set("diamond", {
       name: "Diamond",
       multiplier: 5,
       cost: 1000000,
-      img: await this.canvas.loadImage(pickaxeBasePath + "diamond_pickaxe.png"),
+      img: await this.canvas.loadImage(diamondPath),
+      cursorFrames: await this.makeCursorFrames(diamondPath),
     });
 
     this.currentPickaxe = this.pickaxes.get("stone")!;
@@ -173,8 +210,118 @@ export class Miner implements MiniGame {
     if (this.pickaxesLoaded && this.oresLoaded) {
       this.updateCurrentOre();
       this.drawOre();
+      this.updateParticles();
+      this.applyPickaxeCursor();
       this.updateUi();
     }
+  };
+
+  spawnParticles = (): void => {
+    const cx = this.gameState.canvasWidth / 2;
+    const cy = this.gameState.canvasHeight / 2;
+
+    for (let i = 0; i < PARTICLES_PER_CLICK; i++) {
+      this.particles.push({
+        x: cx + (Math.random() - 0.5) * 120,
+        y: cy + (Math.random() - 0.5) * 120,
+        vx: (Math.random() - 0.5) * 160,
+        vy: -Math.random() * 120 - 20,
+        size: 3 + Math.random() * 3,
+        life: PARTICLE_LIFE,
+        maxLife: PARTICLE_LIFE,
+        color: this.sampleOreColor(),
+      });
+    }
+  };
+
+  sampleOreColor = (): [number, number, number] => {
+    const img = this.currentOre.img;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const px = Math.floor(Math.random() * img.width);
+      const py = Math.floor(Math.random() * img.height);
+      const c = img.get(px, py) as number[];
+      if (c[3] > 128) return [c[0], c[1], c[2]];
+    }
+    return [120, 120, 120];
+  };
+
+  updateParticles = (): void => {
+    const dt = this.canvas.deltaTime / 1000;
+    this.canvas.noStroke();
+
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.vy += PARTICLE_GRAVITY * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+
+      if (p.life <= 0) {
+        this.particles.splice(i, 1);
+        continue;
+      }
+
+      const alpha = 255 * (p.life / p.maxLife);
+      this.canvas.fill(p.color[0], p.color[1], p.color[2], alpha);
+      this.canvas.rect(p.x, p.y, p.size, p.size);
+    }
+  };
+
+  applyPickaxeCursor = (): void => {
+    const holder = document.getElementById("canvas-holder");
+    if (!holder) return;
+
+    const frames = this.currentPickaxe.cursorFrames;
+    const lastIndex = frames.length - 1;
+
+    let index = this.isOverBlock() ? lastIndex : 0;
+
+    if (this.swinging) {
+      const t = (this.canvas.millis() - this.swingStart) / SWING_DURATION_MS;
+      if (t >= 1) {
+        this.swinging = false;
+      } else {
+        const phase = t < 0.5 ? t / 0.5 : 1 - (t - 0.5) / 0.5;
+        index = Math.round((1 - phase) * lastIndex);
+      }
+    }
+
+    holder.style.cursor = `url('${frames[index]}') 8 8, auto`;
+  };
+
+  makeCursorFrames = async (path: string): Promise<string[]> => {
+    const frames: string[] = [];
+    for (let i = 0; i < SWING_FRAME_COUNT; i++) {
+      const deg =
+        CURSOR_REST_DEG + -CURSOR_REST_DEG * (i / (SWING_FRAME_COUNT - 1));
+      frames.push(await this.makeRotatedCursor(path, deg));
+    }
+    return frames;
+  };
+
+  makeRotatedCursor = async (path: string, deg: number): Promise<string> => {
+    const size = 16;
+    const img = new Image();
+    img.src = path;
+
+    try {
+      await img.decode();
+    } catch {
+      return path;
+    }
+
+    const off = document.createElement("canvas");
+    off.width = size;
+    off.height = size;
+    const ctx = off.getContext("2d");
+    if (!ctx) return path;
+
+    ctx.imageSmoothingEnabled = false;
+    ctx.translate(size / 2, size / 2);
+    ctx.rotate((deg * Math.PI) / 180);
+    ctx.drawImage(img, -size / 2, -size / 2, size, size);
+
+    return off.toDataURL("image/png");
   };
 
   buyNextPickaxe = () => {
@@ -212,24 +359,34 @@ export class Miner implements MiniGame {
   };
 
   drawOre = () => {
+    const elapsed = this.canvas.millis() - this.swingStart;
+    const progress = Math.min(elapsed / BOUNCE_DURATION_MS, 1);
+    const yOffset = -Math.sin(progress * Math.PI) * BOUNCE_HEIGHT;
+
     this.canvas.image(
       this.currentOre.img,
       this.gameState.canvasWidth / 2 - 100,
-      this.gameState.canvasHeight / 2 - 100,
+      this.gameState.canvasHeight / 2 - 100 + yOffset,
       200,
       200,
     );
   };
 
-  orePressed = () => {
+  isOverBlock = (): boolean => {
     const distanceToOre = this.canvas.dist(
       this.canvas.mouseX,
       this.canvas.mouseY,
-      this.gameState.canvasWidth / 2 - 100,
-      this.gameState.canvasHeight / 2 - 100,
+      this.gameState.canvasWidth / 2,
+      this.gameState.canvasHeight / 2,
     );
+    return distanceToOre <= 100;
+  };
 
-    if (distanceToOre <= 200) {
+  orePressed = () => {
+    if (this.isOverBlock()) {
+      this.swinging = true;
+      this.swingStart = this.canvas.millis();
+      this.spawnParticles();
       this.gameState.addCoins(
         this.currentOre.value * this.currentPickaxe.multiplier,
       );
