@@ -172,7 +172,6 @@ const updateStaticTexts = (): void => {
   setText("roul-red", t("rouletteRed"));
   setText("roul-black", t("rouletteBlack"));
   setText("roul-green", t("rouletteGreen"));
-  setText("roul-spin", t("rouletteSpin"));
   setText("slot-bet-label", t("bet"));
   setText("slot-spin", t("slotsSpinButton"));
   setText("fortune-cost", t("fortuneCost"));
