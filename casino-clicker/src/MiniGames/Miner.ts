@@ -116,38 +116,54 @@ export class Miner implements MiniGame {
 
   createPickaxes = async () => {
     const pickaxeBasePath = "/images/pickaxes/";
+    const woodPath = pickaxeBasePath + "wooden_pickaxe.png";
     const stonePath = pickaxeBasePath + "stone_pickaxe.png";
     const ironPath = pickaxeBasePath + "iron_pickaxe.png";
     const goldPath = pickaxeBasePath + "golden_pickaxe.png";
     const diamondPath = pickaxeBasePath + "diamond_pickaxe.png";
+    const netheritePath = pickaxeBasePath + "netherite_pickaxe.png";
 
-    this.pickaxes.set("stone", {
-      name: "Stone",
+    this.pickaxes.set("wood", {
+      name: "Wood",
       multiplier: 1,
       cost: 0,
+      img: await this.canvas.loadImage(woodPath),
+      cursorFrames: await this.makeCursorFrames(woodPath),
+    });
+    this.pickaxes.set("stone", {
+      name: "Stone",
+      multiplier: 5,
+      cost: 100,
       img: await this.canvas.loadImage(stonePath),
       cursorFrames: await this.makeCursorFrames(stonePath),
     });
     this.pickaxes.set("iron", {
       name: "Iron",
-      multiplier: 2,
-      cost: 100,
+      multiplier: 10,
+      cost: 10000,
       img: await this.canvas.loadImage(ironPath),
       cursorFrames: await this.makeCursorFrames(ironPath),
     });
     this.pickaxes.set("gold", {
       name: "Gold",
-      multiplier: 5,
-      cost: 10000,
+      multiplier: 50,
+      cost: 1000000,
       img: await this.canvas.loadImage(goldPath),
       cursorFrames: await this.makeCursorFrames(goldPath),
     });
     this.pickaxes.set("diamond", {
       name: "Diamond",
-      multiplier: 10,
-      cost: 1000000,
+      multiplier: 200,
+      cost: 10000000,
       img: await this.canvas.loadImage(diamondPath),
       cursorFrames: await this.makeCursorFrames(diamondPath),
+    });
+    this.pickaxes.set("netherite", {
+      name: "Netherite",
+      multiplier: 1000,
+      cost: 1000000000,
+      img: await this.canvas.loadImage(netheritePath),
+      cursorFrames: await this.makeCursorFrames(netheritePath),
     });
 
     this.currentPickaxe = this.pickaxes.get(
@@ -353,11 +369,17 @@ export class Miner implements MiniGame {
       playSound("upgrade");
 
       switch (this.currentPickaxe.name) {
+        case "Stone":
+          this.nextPickaxe = this.pickaxes.get("iron")!;
+          break;
         case "Iron":
           this.nextPickaxe = this.pickaxes.get("gold")!;
           break;
         case "Gold":
           this.nextPickaxe = this.pickaxes.get("diamond")!;
+          break;
+        case "Diamond":
+          this.nextPickaxe = this.pickaxes.get("netherite")!;
           break;
         default:
           this.message = "Already Maxed!";

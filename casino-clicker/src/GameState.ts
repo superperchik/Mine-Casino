@@ -33,8 +33,8 @@ export default class GameState {
     this.highScores = savedState?.highScores ?? [];
     this.minerSave = savedState?.minerSave ?? {
       autoMiners: 0,
-      currentPickaxe: "stone",
-      nextPickaxe: "iron",
+      currentPickaxe: "wood",
+      nextPickaxe: "stone",
       autoCost: 5,
     };
 
