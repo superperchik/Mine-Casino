@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Casino Clicker</title>
+    <title>Mine Casino</title>
     <link rel="stylesheet" href="src/styles.css" />
   </head>
   <body>
@@ -11,12 +11,24 @@
       <section class="game-shell">
         <div id="canvas-holder" aria-label="Casino Clicker"></div>
         <aside class="panel">
-          <h1>Casino Clicker</h1>
+          <h1 id="app-title">Mine Casino</h1>
           <p id="stats">Chips: 0</p>
+
+          <label for="language-select" id="language-label">Language</label>
+          <select id="language-select">
+            <option value="en">English</option>
+            <option value="de">Deutsch</option>
+          </select>
+
+          <label for="player-name" id="player-name-label">Player name</label>
+          <div class="name-controls">
+            <input id="player-name" type="text" maxlength="18" />
+            <button id="save-player-name" type="button">Save</button>
+          </div>
 
           <div class="tabs" id="navbar" role="tablist" aria-label="Game areas">
             <button id="tab-clicker" class="tab-button active" type="button">
-              Clicker
+              Mine
             </button>
             <button id="tab-slots" class="tab-button" type="button">
               Slots
@@ -27,6 +39,9 @@
             <button id="tab-roulette" class="tab-button" type="button">
               Roulette
             </button>
+            <button id="tab-fortune" class="tab-button" type="button">
+              Wheel
+            </button>
           </div>
 
           <div id="clicker-view" class="tab-view active">
@@ -36,7 +51,7 @@
 
           <div id="bj-view" class="tab-view">
             <button id="bj-bet-down" type="button">- 10</button>
-            <span id="bj-bet">Einsatz: 10</span>
+            <span id="bj-bet">Bet: 10</span>
             <button id="bj-bet-up" type="button">+ 10</button>
             <button id="bj-deal">Deal</button>
             <button id="bj-hit">Hit</button>
@@ -45,25 +60,37 @@
 
           <div id="roulette-view" class="tab-view">
             <button id="roul-bet-down" type="button">- 10</button>
-            <span id="roul-bet">Einsatz: 10</span>
+            <span id="roul-bet">Bet: 10</span>
             <button id="roul-bet-up" type="button">+ 10</button>
-            <button id="roul-red" type="button">Rot</button>
-            <button id="roul-black" type="button">Schwarz</button>
-            <button id="roul-green" type="button">Gruen</button>
-            <button id="roul-spin" type="button">Drehen</button>
+            <button id="roul-red" type="button">Red</button>
+            <button id="roul-black" type="button">Black</button>
+            <button id="roul-green" type="button">Green</button>
+            <button id="roul-spin" type="button">Spin</button>
           </div>
 
           <p id="message">Lege deinen Einsatz fest und druecke Deal.</p>
 
           <div id="slots-view" class="tab-view">
-            <label for="slot-bet">Einsatz</label>
+            <label for="slot-bet" id="slot-bet-label">Bet</label>
             <div class="bet-controls">
-              <button id="slot-bet-down" type="button">-</button>
-              <input id="slot-bet" type="number" min="0" value="1" />
-              <button id="slot-bet-up" type="button">+</button>
+              <button id="slot-bet-down" type="button">-10</button>
+              <input id="slot-bet" type="number" min="10" value="10" />
+              <button id="slot-bet-up" type="button">+10</button>
             </div>
             <button id="slot-spin">Slots starten</button>
             <p id="slot-info">Drei gleiche Symbole zahlen x10.</p>
+          </div>
+
+          <div id="fortune-view" class="tab-view">
+            <p id="fortune-cost">Spin cost: 100000 Coins</p>
+            <button id="fortune-spin" type="button">Spin wheel</button>
+            <p id="fortune-info">Win from 10000 to 1000000 Coins.</p>
+          </div>
+
+          <div class="leaderboard">
+            <button id="submit-score" type="button">Save score</button>
+            <h2 id="high-scores-title">High Scores</h2>
+            <ol id="high-score-list"></ol>
           </div>
         </aside>
       </section>

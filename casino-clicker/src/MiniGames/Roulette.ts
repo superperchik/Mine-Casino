@@ -1,6 +1,8 @@
 import type p5 from "p5";
 import type GameState from "../GameState";
 import type MiniGame from "./MiniGame";
+import { playSound } from "../AudioFeedback";
+import { t } from "../i18n";
 
 type Color = "red" | "black" | "green";
 
@@ -61,7 +63,7 @@ export default class Roulette implements MiniGame {
     this.sidebarView = relatedView;
     this.sidebarButton = relatedButton;
 
-    this.message = "Farbe waehlen, Einsatz festlegen und drehen.";
+    this.message = t("rouletteStart");
     this.phase = "betting";
     this.bet = 10;
     this.choice = "red";
@@ -117,7 +119,7 @@ export default class Roulette implements MiniGame {
   spin = (): void => {
     if (this.phase === "spinning") return;
     if (this.gameState.chips < this.bet) {
-      this.message = "Nicht genug Coins fuer diesen Einsatz.";
+      this.message = t("rouletteNoCoins");
       return;
     }
 
@@ -140,7 +142,8 @@ export default class Roulette implements MiniGame {
     this.totalRotation = delta + extraTurns * twoPi;
     this.spinStart = this.canvas.millis();
     this.phase = "spinning";
-    this.message = "Die Scheibe dreht...";
+    this.message = t("rouletteSpinning");
+    playSound("spin");
   };
 
   newRound = (): void => {
@@ -149,7 +152,7 @@ export default class Roulette implements MiniGame {
     if (this.bet > this.gameState.chips) {
       this.bet = Math.max(10, Math.floor(this.gameState.chips));
     }
-    this.message = "Neue Runde: Farbe waehlen und drehen.";
+    this.message = t("rouletteNewRound");
   };
 
   settle = (): void => {
@@ -159,9 +162,14 @@ export default class Roulette implements MiniGame {
     if (this.resultColor === this.choice) {
       const win = this.bet * PAYOUT[this.choice];
       this.gameState.addCoins(win);
-      this.message = `${colorName}! Gewonnen: +${win - this.bet} Coins.`;
+      this.message = t("rouletteWin", {
+        color: colorName,
+        amount: win - this.bet,
+      });
+      playSound("win");
     } else {
-      this.message = `${colorName}. Leider daneben.`;
+      this.message = t("rouletteLose", { color: colorName });
+      playSound("lose");
     }
   };
 
@@ -178,7 +186,7 @@ export default class Roulette implements MiniGame {
     this.canvas.textAlign(this.canvas.CENTER, this.canvas.CENTER);
     this.canvas.textSize(18);
     this.canvas.text(
-      `Wahl: ${this.colorLabel(this.choice)}   |   Einsatz: ${this.bet}`,
+      `${t("rouletteChoice")}: ${this.colorLabel(this.choice)}   |   ${t("bet")}: ${this.bet}`,
       cx,
       cy + radius + 35,
     );
@@ -196,7 +204,7 @@ export default class Roulette implements MiniGame {
       );
       this.canvas.textSize(22);
       this.canvas.text(
-        `Ergebnis: ${this.colorLabel(this.resultColor)} — ${won ? "GEWONNEN" : "VERLOREN"}`,
+        `${t("rouletteResult")}: ${this.colorLabel(this.resultColor)} - ${won ? t("rouletteWon") : t("rouletteLost")}`,
         cx + 15,
         y,
       );
@@ -246,9 +254,9 @@ export default class Roulette implements MiniGame {
   };
 
   colorLabel = (color: Color): string => {
-    if (color === "red") return "Rot";
-    if (color === "black") return "Schwarz";
-    return "Gruen";
+    if (color === "red") return t("rouletteRed");
+    if (color === "black") return t("rouletteBlack");
+    return t("rouletteGreen");
   };
 
   setupUi = (): void => {
@@ -278,8 +286,8 @@ export default class Roulette implements MiniGame {
 
   updateUi = (): void => {
     document.getElementById("stats")!.textContent =
-      `Coins: ${Math.floor(this.gameState.chips)}`;
-    document.getElementById("roul-bet")!.textContent = `Einsatz: ${this.bet}`;
+      t("statsCoins", { coins: Math.floor(this.gameState.chips) });
+    document.getElementById("roul-bet")!.textContent = `${t("bet")}: ${this.bet}`;
     document.getElementById("message")!.textContent = this.message;
 
     const betDown = document.getElementById(
@@ -304,6 +312,7 @@ export default class Roulette implements MiniGame {
     black.classList.toggle("active", this.choice === "black");
     green.classList.toggle("active", this.choice === "green");
 
-    spin.textContent = this.phase === "done" ? "Neue Runde" : "Drehen";
+    spin.textContent =
+      this.phase === "done" ? t("blackjackNewRoundButton") : t("rouletteSpin");
   };
 }

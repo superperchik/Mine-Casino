@@ -1,6 +1,8 @@
 import type GameState from "../GameState";
 import type MiniGame from "./MiniGame";
 import type p5 from "p5";
+import { playSound } from "../AudioFeedback";
+import { t } from "../i18n";
 const SLOT_SYMBOLS = ["X", "Y", "Z"] as const;
 type SlotSymbol = (typeof SLOT_SYMBOLS)[number];
 
@@ -19,6 +21,8 @@ export default class Slots implements MiniGame {
   private lastSymbolChangeTimes: [number, number, number];
   message: string;
   private sidebarReady: boolean;
+  private readonly minBet = 10;
+  private readonly betStep = 10;
   private readonly jackpotMultiplier = 10;
   private readonly pairMultiplier = 1.25;
 
@@ -35,12 +39,12 @@ export default class Slots implements MiniGame {
 
     this.slots = ["X", "Y", "Z"];
     this.finalSlots = ["X", "Y", "Z"];
-    this.bet = 1;
+    this.bet = this.minBet;
     this.spinBet = 0;
     this.spinning = false;
     this.reelStopTimes = [0, 0, 0];
     this.lastSymbolChangeTimes = [0, 0, 0];
-    this.message = "Drei gleiche Symbole zahlen x10.";
+    this.message = t("slotsIntro");
     this.sidebarReady = false;
   }
 
@@ -65,12 +69,12 @@ export default class Slots implements MiniGame {
     this.canvas.fill(244, 240, 232);
     this.canvas.textAlign(this.canvas.CENTER, this.canvas.CENTER);
     this.canvas.textSize(26);
-    this.canvas.text("Slots", this.canvas.width / 2, 82);
+    this.canvas.text(t("slotsTitle"), this.canvas.width / 2, 82);
 
     this.canvas.textSize(16);
     this.canvas.fill(245, 196, 81);
     this.canvas.text(
-      "Drei gleiche Symbole gewinnen",
+      t("slotsWinHint"),
       this.canvas.width / 2,
       118,
     );
@@ -84,7 +88,7 @@ export default class Slots implements MiniGame {
     this.canvas.fill(244, 240, 232);
     this.canvas.textSize(18);
     this.canvas.text(
-      this.spinning ? "Dreht..." : "Bereit",
+      this.spinning ? t("slotsSpinning") : t("slotsReady"),
       this.canvas.width / 2,
       405,
     );
@@ -152,7 +156,6 @@ export default class Slots implements MiniGame {
       "slot-bet",
     ) as HTMLInputElement | null;
     if (betInput) {
-      this.setBet(betInput.valueAsNumber);
       betInput.max = String(Math.max(0, Math.floor(this.gameState.chips)));
       betInput.value = String(this.bet);
       betInput.disabled = this.spinning;
@@ -162,7 +165,7 @@ export default class Slots implements MiniGame {
       "slot-bet-down",
     ) as HTMLButtonElement | null;
     if (betDown) {
-      betDown.disabled = this.spinning || this.bet <= 0;
+      betDown.disabled = this.spinning || this.bet <= this.minBet;
     }
 
     const betUp = document.getElementById(
@@ -178,12 +181,19 @@ export default class Slots implements MiniGame {
     ) as HTMLButtonElement | null;
     if (spinButton) {
       spinButton.disabled =
-        this.spinning || this.gameState.chips < 1 || this.bet < 1;
+        this.spinning ||
+        this.gameState.chips < this.minBet ||
+        this.bet < this.minBet;
     }
 
     const slotInfo = document.getElementById("slot-info");
     if (slotInfo) {
-      slotInfo.textContent = `${this.message} Einsatz: ${this.bet} | 2 gleiche: x${this.pairMultiplier} | Jackpot: x${this.jackpotMultiplier}`;
+      slotInfo.textContent = t("slotsInfo", {
+        message: this.message,
+        bet: this.bet,
+        pair: this.pairMultiplier,
+        jackpot: this.jackpotMultiplier,
+      });
     }
 
     const message = document.getElementById("message");
@@ -221,38 +231,38 @@ export default class Slots implements MiniGame {
       return;
     }
 
-    const safeValue = Number.isFinite(value) ? Math.floor(value) : 1;
+    const safeValue = Number.isFinite(value) ? Math.floor(value) : this.minBet;
     const maxBet = Math.floor(this.gameState.chips);
 
-    if (maxBet <= 0) {
+    if (maxBet < this.minBet) {
       this.bet = 0;
       return;
     }
 
-    this.bet = Math.min(Math.max(1, safeValue), maxBet);
+    this.bet = Math.min(Math.max(this.minBet, safeValue), maxBet);
   };
 
   increaseBet = (): void => {
-    this.setBet(this.bet + 1);
+    this.setBet(this.bet + this.betStep);
   };
 
   decreaseBet = (): void => {
-    this.setBet(this.bet - 1);
+    this.setBet(this.bet - this.betStep);
   };
 
   startSpin = (now: number): string => {
     if (this.spinning) {
-      return "Die Slots laufen schon.";
+      return t("slotsAlreadySpinning");
     }
 
-    if (this.gameState.chips < 1) {
-      return "Du brauchst mindestens 1 Coin fuer Slots.";
+    if (this.gameState.chips < this.minBet) {
+      return t("slotsMinCoins", { amount: this.minBet });
     }
 
     this.setBet(this.bet);
 
     if (this.bet > this.gameState.chips) {
-      return "Der Einsatz darf nicht hoeher als deine Coins sein.";
+      return t("slotsBetTooHigh");
     }
 
     this.gameState.addCoins(-this.bet);
@@ -265,9 +275,10 @@ export default class Slots implements MiniGame {
     this.reelStopTimes = [now + 900, now + 1500, now + 2200];
     this.lastSymbolChangeTimes = [now, now, now];
     this.spinning = true;
-    this.message = "Slots drehen...";
+    this.message = t("slotsSpinning");
+    playSound("spin");
 
-    return "Slots drehen...";
+    return t("slotsSpinning");
   };
 
   update = (now: number): string | null => {
@@ -303,18 +314,21 @@ export default class Slots implements MiniGame {
     if (this.hasJackpot()) {
       const win = this.spinBet * this.jackpotMultiplier;
       this.gameState.addCoins(win);
-      this.message = `Jackpot! Drei gleiche Symbole. Gewinn: ${win} Coins.`;
+      this.message = t("slotsJackpot", { amount: win });
+      playSound("win");
       return this.message;
     }
 
     if (this.hasPair()) {
       const win = Math.ceil(this.spinBet * this.pairMultiplier);
       this.gameState.addCoins(win);
-      this.message = `Zwei gleiche Symbole! Gewinn: ${win} Coins.`;
+      this.message = t("slotsPair", { amount: win });
+      playSound("win");
       return this.message;
     }
 
-    this.message = `Leider verloren. Einsatz: ${this.spinBet} Coins.`;
+    this.message = t("slotsLose", { amount: this.spinBet });
+    playSound("lose");
     return this.message;
   };
 

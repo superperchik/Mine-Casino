@@ -1,6 +1,8 @@
 import type p5 from "p5";
 import type GameState from "../GameState";
 import type MiniGame from "./MiniGame";
+import { playSound } from "../AudioFeedback";
+import { t } from "../i18n";
 
 // Bauplan einer Karte (reine Datenform -> "type", nicht "class").
 // Verschwindet beim Kompilieren, hilft nur dem Editor/Compiler.
@@ -40,7 +42,7 @@ export class Blackjack implements MiniGame {
     this.sidebarView = relatedView;
     this.sidebarButton = relatedButton;
 
-    this.message = "Lege deinen Einsatz fest und druecke Deal.";
+    this.message = t("blackjackStart");
     this.phase = "betting";
     this.bet = 10;
     this.playerCards = [];
@@ -110,16 +112,17 @@ export class Blackjack implements MiniGame {
   deal = () => {
     if (this.phase !== "betting") return;
     if (this.gameState.chips < this.bet) {
-      this.message = "Nicht genug Coins fuer diesen Einsatz.";
+      this.message = t("blackjackNoCoins");
       return;
     }
 
-    this.gameState.chips -= this.bet; // Einsatz wird gesetzt
+    this.gameState.addCoins(-this.bet); // Einsatz wird gesetzt
+    playSound("click");
     this.playerCards = [this.drawCard(), this.drawCard()];
     this.dealerCards = [this.drawCard(), this.drawCard()];
     this.dealerHidden = true;
     this.phase = "playing";
-    this.message = "Hit oder Stand?";
+    this.message = t("blackjackPlay");
 
     // Direkter Blackjack (21 aus zwei Karten)?
     if (this.handValue(this.playerCards) === 21) {
@@ -135,7 +138,8 @@ export class Blackjack implements MiniGame {
     if (this.handValue(this.playerCards) > 21) {
       this.dealerHidden = false;
       this.phase = "done";
-      this.message = "Bust! Du hast ueber 21. Verloren.";
+      this.message = t("blackjackBust");
+      playSound("lose");
     }
   };
 
@@ -159,13 +163,20 @@ export class Blackjack implements MiniGame {
     const dealer = this.handValue(this.dealerCards);
 
     if (dealer > 21 || player > dealer) {
-      this.gameState.chips += this.bet * 2; // Einsatz zurueck + gleicher Gewinn
-      this.message = `Gewonnen! +${this.bet} Coins (Du ${player} : Dealer ${dealer})`;
+      this.gameState.addCoins(this.bet * 2); // Einsatz zurueck + gleicher Gewinn
+      this.message = t("blackjackWin", {
+        amount: this.bet,
+        player,
+        dealer,
+      });
+      playSound("win");
     } else if (player === dealer) {
-      this.gameState.chips += this.bet; // Push: Einsatz zurueck
-      this.message = `Unentschieden. Einsatz zurueck (beide ${player}).`;
+      this.gameState.addCoins(this.bet); // Push: Einsatz zurueck
+      this.message = t("blackjackDraw", { score: player });
+      playSound("click");
     } else {
-      this.message = `Verloren. (Du ${player} : Dealer ${dealer})`;
+      this.message = t("blackjackLose", { player, dealer });
+      playSound("lose");
     }
   };
 
@@ -179,7 +190,7 @@ export class Blackjack implements MiniGame {
     if (this.bet > this.gameState.chips) {
       this.bet = Math.max(10, this.gameState.chips);
     }
-    this.message = "Neue Runde: Einsatz festlegen und Deal druecken.";
+    this.message = t("blackjackNewRound");
   };
 
   // ---- Zeichnen ------------------------------------------------------------
@@ -191,15 +202,15 @@ export class Blackjack implements MiniGame {
 
     // Dealer-Bereich (oben)
     const dealerLabel = this.dealerHidden
-      ? "Dealer: ?"
-      : `Dealer: ${this.handValue(this.dealerCards)}`;
+      ? `${t("blackjackDealer")}: ?`
+      : `${t("blackjackDealer")}: ${this.handValue(this.dealerCards)}`;
     this.canvas.text(dealerLabel, this.canvas.width / 2, 110);
     this.drawHand(this.dealerCards, 150, this.dealerHidden);
 
     // Spieler-Bereich (unten)
     this.canvas.fill(244, 240, 232);
     this.canvas.text(
-      `Du: ${this.handValue(this.playerCards)}`,
+      `${t("blackjackYou")}: ${this.handValue(this.playerCards)}`,
       this.canvas.width / 2,
       300,
     );
@@ -273,8 +284,8 @@ export class Blackjack implements MiniGame {
 
   updateUi = () => {
     document.getElementById("stats")!.textContent =
-      `Coins: ${Math.floor(this.gameState.chips)}`;
-    document.getElementById("bj-bet")!.textContent = `Einsatz: ${this.bet}`;
+      t("statsCoins", { coins: Math.floor(this.gameState.chips) });
+    document.getElementById("bj-bet")!.textContent = `${t("bet")}: ${this.bet}`;
     document.getElementById("message")!.textContent = this.message;
 
     const deal = document.getElementById("bj-deal") as HTMLButtonElement;
@@ -290,6 +301,7 @@ export class Blackjack implements MiniGame {
     betDown.disabled = this.phase !== "betting";
 
     stand.disabled = this.phase === "betting";
-    stand.textContent = this.phase === "done" ? "Neue Runde" : "Stand";
+    stand.textContent =
+      this.phase === "done" ? t("blackjackNewRoundButton") : t("blackjackStand");
   };
 }
