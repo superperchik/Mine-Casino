@@ -107,6 +107,7 @@ export class Miner implements MiniGame {
       new Audio("/audio/dig/Stone_hit3.ogg"),
     ];
     this.levelUpSound = new Audio("/audio/levelup.mp3");
+    this.levelUpSound.volume = 0.5;
 
     this.initSidebar();
   }
