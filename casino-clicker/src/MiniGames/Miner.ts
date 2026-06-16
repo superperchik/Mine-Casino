@@ -65,6 +65,7 @@ export class Miner implements MiniGame {
   oresLoaded: boolean;
   clickSounds: HTMLAudioElement[];
   levelUpSound: HTMLAudioElement;
+  breakSound: HTMLAudioElement;
 
   pickaxes: Map<string, Pickaxe>;
   currentPickaxe!: Pickaxe;
@@ -108,6 +109,7 @@ export class Miner implements MiniGame {
     ];
     this.levelUpSound = new Audio("/audio/levelup.mp3");
     this.levelUpSound.volume = 0.5;
+    this.breakSound = new Audio("/audio/break/Stone_dig4.ogg");
 
     this.initSidebar();
   }
@@ -169,28 +171,28 @@ export class Miner implements MiniGame {
       name: "Iron",
       rarityKey: "rarityUncommon",
       value: 10,
-      threshold: 10,
+      threshold: 100,
       img: await this.canvas.loadImage(oreBasePath + "iron/iron_ore.png"),
     });
     this.ores.set("gold", {
       name: "Gold",
       rarityKey: "rarityRare",
       value: 20,
-      threshold: 1000,
+      threshold: 10000,
       img: await this.canvas.loadImage(oreBasePath + "gold/gold_ore.png"),
     });
     this.ores.set("diamond", {
       name: "Diamond",
       rarityKey: "rarityEpic",
       value: 50,
-      threshold: 100000,
+      threshold: 1000000,
       img: await this.canvas.loadImage(oreBasePath + "diamond/diamond_ore.png"),
     });
     this.ores.set("netherite", {
       name: "Ancient Debris",
       rarityKey: "rarityLegendary",
       value: 100,
-      threshold: 1000000,
+      threshold: 10000000,
       img: await this.canvas.loadImage(
         oreBasePath + "netherite/ancient_debris_top.png",
       ),
@@ -461,7 +463,7 @@ export class Miner implements MiniGame {
 
     if (previousOre && previousOre.name !== this.currentOre.name) {
       this.message = t("minerBlockUnlocked", { block: this.currentOre.name });
-      this.playSound(this.levelUpSound);
+      this.playSound(this.breakSound);
     }
   };
 
