@@ -9,5 +9,5 @@ export default interface MiniGame {
   sidebarButton: HTMLElement;
 
   displayCanvas(): void;
-  displaySidebar(): void;
+  initSidebar(): void;
 }

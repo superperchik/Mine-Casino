@@ -34,7 +34,6 @@ export class Miner implements MiniGame {
   ores: Map<string, Ore>;
   currentOre!: Ore;
   oresLoaded: boolean;
-  uiReady: boolean;
   clickSounds: HTMLAudioElement[];
   levelUpSound: HTMLAudioElement;
 
@@ -68,13 +67,14 @@ export class Miner implements MiniGame {
 
     this.pickaxesLoaded = false;
     this.oresLoaded = false;
-    this.uiReady = false;
     this.clickSounds = [
       new Audio("/audio/dig/Stone_hit1.ogg"),
       new Audio("/audio/dig/Stone_hit2.ogg"),
       new Audio("/audio/dig/Stone_hit3.ogg"),
     ];
     this.levelUpSound = new Audio("/audio/levelup.mp3");
+
+    this.initSidebar();
   }
 
   createPickaxes = async () => {
@@ -177,13 +177,6 @@ export class Miner implements MiniGame {
     }
   };
 
-  displaySidebar = (): void => {
-    if (this.pickaxesLoaded && this.oresLoaded) {
-      this.setupUi();
-      this.updateUi();
-    }
-  };
-
   buyNextPickaxe = () => {
     if (this.gameState.chips >= this.nextPickaxe.cost) {
       this.gameState.addCoins(-this.nextPickaxe.cost);
@@ -250,10 +243,7 @@ export class Miner implements MiniGame {
     }
   };
 
-  setupUi = () => {
-    if (this.uiReady) return;
-    this.uiReady = true;
-
+  initSidebar = () => {
     document
       .getElementById("upgrade-click")!
       .addEventListener("click", this.buyNextPickaxe);
@@ -263,19 +253,20 @@ export class Miner implements MiniGame {
   };
 
   updateUi = () => {
-    document.getElementById("stats")!.textContent =
-      t("minerStats", {
-        coins: Math.floor(this.gameState.chips),
-        block: this.currentOre.name,
-        rarity: t(this.currentOre.rarityKey),
-        click: this.currentOre.value * this.currentPickaxe.multiplier,
-      });
+    document.getElementById("stats")!.textContent = t("minerStats", {
+      coins: Math.floor(this.gameState.chips),
+      block: this.currentOre.name,
+      rarity: t(this.currentOre.rarityKey),
+      click: this.currentOre.value * this.currentPickaxe.multiplier,
+    });
 
-    document.getElementById("upgrade-click")!.textContent =
-      t("minerUpgrade", { cost: this.nextPickaxe.cost });
+    document.getElementById("upgrade-click")!.textContent = t("minerUpgrade", {
+      cost: this.nextPickaxe.cost,
+    });
 
-    document.getElementById("upgrade-auto")!.textContent =
-      t("minerAuto", { cost: this.autoUpgradeCost });
+    document.getElementById("upgrade-auto")!.textContent = t("minerAuto", {
+      cost: this.autoUpgradeCost,
+    });
 
     document.getElementById("message")!.textContent = this.message;
   };

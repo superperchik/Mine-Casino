@@ -20,7 +20,6 @@ export default class Slots implements MiniGame {
   private reelStopTimes: [number, number, number];
   private lastSymbolChangeTimes: [number, number, number];
   message: string;
-  private sidebarReady: boolean;
   private readonly minBet = 10;
   private readonly betStep = 10;
   private readonly jackpotMultiplier = 10;
@@ -45,7 +44,8 @@ export default class Slots implements MiniGame {
     this.reelStopTimes = [0, 0, 0];
     this.lastSymbolChangeTimes = [0, 0, 0];
     this.message = t("slotsIntro");
-    this.sidebarReady = false;
+
+    this.initSidebar();
   }
 
   displayCanvas = (): void => {
@@ -54,6 +54,7 @@ export default class Slots implements MiniGame {
       this.message = result;
     }
     this.drawSlotsFrame();
+    this.updateSidebar();
   };
 
   drawSlotsFrame = () => {
@@ -73,11 +74,7 @@ export default class Slots implements MiniGame {
 
     this.canvas.textSize(16);
     this.canvas.fill(245, 196, 81);
-    this.canvas.text(
-      t("slotsWinHint"),
-      this.canvas.width / 2,
-      118,
-    );
+    this.canvas.text(t("slotsWinHint"), this.canvas.width / 2, 118);
 
     for (let index = 0; index < slots.length; index += 1) {
       const x = startX + index * (cellWidth + gap);
@@ -112,38 +109,23 @@ export default class Slots implements MiniGame {
     this.canvas.text(symbol, x + width / 2, y + height / 2);
   };
 
-  displaySidebar = () => {
-    this.setupSidebar();
-    this.updateSidebar();
-  };
-
-  private setupSidebar = (): void => {
-    if (this.sidebarReady) {
-      return;
-    }
-
+  initSidebar = (): void => {
     document.getElementById("slot-bet-down")?.addEventListener("click", () => {
       this.decreaseBet();
-      this.updateSidebar();
     });
 
     document.getElementById("slot-bet-up")?.addEventListener("click", () => {
       this.increaseBet();
-      this.updateSidebar();
     });
 
     document.getElementById("slot-bet")?.addEventListener("input", (event) => {
       const input = event.currentTarget as HTMLInputElement;
       this.setBet(input.valueAsNumber);
-      this.updateSidebar();
     });
 
     document.getElementById("slot-spin")?.addEventListener("click", () => {
       this.message = this.startSpin(this.canvas.millis());
-      this.updateSidebar();
     });
-
-    this.sidebarReady = true;
   };
 
   private updateSidebar = (): void => {
