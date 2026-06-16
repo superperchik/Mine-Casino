@@ -19,6 +19,11 @@ const setGame = (game: MiniGame) => {
   game.sidebarView.classList.add("active");
   game.sidebarButton.classList.add("active");
   gameState.currentGame = game;
+
+  if (game !== minerGame) {
+    const holder = document.getElementById("canvas-holder");
+    if (holder) holder.style.cursor = "";
+  }
 };
 
 const runGame = (p: p5): void => {
