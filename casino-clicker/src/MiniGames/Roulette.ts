@@ -105,9 +105,11 @@ export default class Roulette implements MiniGame {
     this.bet = next;
   };
 
-  setChoice = (color: Color): void => {
+  chooseAndSpin = (color: Color): void => {
     if (this.phase === "spinning") return;
+    if (this.phase === "done") this.newRound();
     this.choice = color;
+    this.spin();
   };
 
   spin = (): void => {
@@ -262,17 +264,13 @@ export default class Roulette implements MiniGame {
       .addEventListener("click", () => this.changeBet(10));
     document
       .getElementById("roul-red")!
-      .addEventListener("click", () => this.setChoice("red"));
+      .addEventListener("click", () => this.chooseAndSpin("red"));
     document
       .getElementById("roul-black")!
-      .addEventListener("click", () => this.setChoice("black"));
+      .addEventListener("click", () => this.chooseAndSpin("black"));
     document
       .getElementById("roul-green")!
-      .addEventListener("click", () => this.setChoice("green"));
-    document.getElementById("roul-spin")!.addEventListener("click", () => {
-      if (this.phase === "done") this.newRound();
-      else this.spin();
-    });
+      .addEventListener("click", () => this.chooseAndSpin("green"));
   };
 
   updateUi = (): void => {
@@ -290,7 +288,6 @@ export default class Roulette implements MiniGame {
     const red = document.getElementById("roul-red") as HTMLButtonElement;
     const black = document.getElementById("roul-black") as HTMLButtonElement;
     const green = document.getElementById("roul-green") as HTMLButtonElement;
-    const spin = document.getElementById("roul-spin") as HTMLButtonElement;
 
     const busy = this.phase === "spinning";
 
@@ -299,13 +296,9 @@ export default class Roulette implements MiniGame {
     red.disabled = busy;
     black.disabled = busy;
     green.disabled = busy;
-    spin.disabled = busy;
 
     red.classList.toggle("active", this.choice === "red");
     black.classList.toggle("active", this.choice === "black");
     green.classList.toggle("active", this.choice === "green");
-
-    spin.textContent =
-      this.phase === "done" ? t("blackjackNewRoundButton") : t("rouletteSpin");
   };
 }
